@@ -11,6 +11,7 @@ from giskard_hub import HubClient, AsyncHubClient
 from tests.utils import assert_matches_type
 from giskard_hub.types import (
     KnowledgeBase,
+    CreditEstimate,
     APIPaginatedMetadata,
     KnowledgeBaseDocumentRow,
     KnowledgeBaseDocumentDetail,
@@ -468,6 +469,34 @@ class TestKnowledgeBases:
 
         assert cast(Any, response.is_closed) is True
 
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_method_estimate(self, client: HubClient) -> None:
+        estimate = client.knowledge_bases.estimate()
+        assert_matches_type(CreditEstimate, estimate, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_raw_response_estimate(self, client: HubClient) -> None:
+        response = client.knowledge_bases.with_raw_response.estimate()
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        estimate = response.parse()
+        assert_matches_type(CreditEstimate, estimate, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_streaming_response_estimate(self, client: HubClient) -> None:
+        with client.knowledge_bases.with_streaming_response.estimate() as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            estimate = response.parse()
+            assert_matches_type(CreditEstimate, estimate, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
 
 class TestAsyncKnowledgeBases:
     parametrize = pytest.mark.parametrize(
@@ -918,5 +947,33 @@ class TestAsyncKnowledgeBases:
 
             knowledge_base = await response.parse()
             assert_matches_type(KnowledgeBase, knowledge_base, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_method_estimate(self, async_client: AsyncHubClient) -> None:
+        estimate = await async_client.knowledge_bases.estimate()
+        assert_matches_type(CreditEstimate, estimate, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_raw_response_estimate(self, async_client: AsyncHubClient) -> None:
+        response = await async_client.knowledge_bases.with_raw_response.estimate()
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        estimate = await response.parse()
+        assert_matches_type(CreditEstimate, estimate, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_streaming_response_estimate(self, async_client: AsyncHubClient) -> None:
+        async with async_client.knowledge_bases.with_streaming_response.estimate() as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            estimate = await response.parse()
+            assert_matches_type(CreditEstimate, estimate, path=["response"])
 
         assert cast(Any, response.is_closed) is True

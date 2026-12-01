@@ -110,6 +110,7 @@ class RedTeamAudit(BaseModel):
     output_dataset_name: Optional[str] = None
     name: Optional[str] = None
     mode: RedTeamAuditCoverageMode
+    report_language: str
     status: RedTeamAuditStatus
     created_at: datetime
     updated_at: datetime
@@ -292,6 +293,7 @@ class RedTeamAuditCreateParams(TypedDict, total=False):
     name: Optional[str]
     run_pre_scan: bool
     mode: RedTeamAuditCoverageMode
+    report_language: str
     scan_types: Optional[List[RedTeamAuditScanType]]
 
 

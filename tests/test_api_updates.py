@@ -9,7 +9,7 @@ import pytest
 from respx import MockRouter
 
 from giskard_hub import HubClient
-from giskard_hub.types import User
+from giskard_hub.types import User, CreditEstimate, CreditUsageSummary
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -29,6 +29,7 @@ AUDIT = {
     "output_dataset_name": None,
     "name": "audit",
     "mode": "regular",
+    "report_language": "en",
     "status": "finished",
     "created_at": NOW,
     "updated_at": NOW,
@@ -87,8 +88,10 @@ def test_create_audit_sends_run_pre_scan(client: HubClient, respx_mock: MockRout
     body = json.loads(route.calls.last.request.read())
     assert body["run_pre_scan"] is False
     assert "scan_types" not in body
+    assert "report_language" not in body
     assert audit.scan_types == ["vulnerability", "lidar"]
     assert audit.agent_request_count == 4
+    assert audit.report_language == "en"
 
 
 @pytest.mark.respx(base_url=base_url)
@@ -188,6 +191,63 @@ def test_update_dataset_and_knowledge_base_drop_removed_fields(client: HubClient
 
     assert json.loads(dataset_route.calls.last.request.read()) == {"name": "renamed"}
     assert json.loads(kb_route.calls.last.request.read()) == {"name": "renamed", "description": "docs"}
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_create_audit_sends_report_language(client: HubClient, respx_mock: MockRouter) -> None:
+    route = respx_mock.post("/v2/red-team-audits").mock(return_value=httpx.Response(200, json={"data": AUDIT}))
+
+    client.red_team_audits.create(
+        project_id=ID,
+        target_agent_id=ID,
+        report_language="fr",
+    )
+
+    body = json.loads(route.calls.last.request.read())
+    assert body["report_language"] == "fr"
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_estimate_knowledge_base(client: HubClient, respx_mock: MockRouter) -> None:
+    route = respx_mock.post("/v2/knowledge-bases/estimate").mock(
+        return_value=httpx.Response(
+            200,
+            json={"data": {"operation": "knowledge_base", "item_count": 1, "estimated_amount": 2.5}},
+        )
+    )
+
+    estimate = client.knowledge_bases.estimate()
+
+    assert route.calls.last.request.content == b""
+    assert isinstance(estimate, CreditEstimate)
+    assert estimate.operation == "knowledge_base"
+    assert estimate.item_count == 1
+    assert estimate.estimated_amount == 2.5
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_retrieve_credits_parses_low_balance_threshold(client: HubClient, respx_mock: MockRouter) -> None:
+    respx_mock.get("/v2/usage/credits").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "available_balance": 10,
+                    "reserved_amount": 1,
+                    "settled_consumption": 2,
+                    "debits": 2,
+                    "refunds": 0,
+                    "net_movement": -2,
+                    "low_balance_threshold": 5.5,
+                }
+            },
+        )
+    )
+
+    usage = client.usage.retrieve_credits()
+
+    assert isinstance(usage, CreditUsageSummary)
+    assert usage.low_balance_threshold == 5.5
 
 
 def test_task_users_parse_without_email() -> None:
