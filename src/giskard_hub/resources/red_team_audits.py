@@ -109,8 +109,10 @@ class RedTeamAuditsResource(SyncAPIResource):
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
         report_language : str | Omit
-            Language of the generated audit report, as a language code such as ``en``.
-            Defaults to ``en`` on the server when omitted.
+            Language of the generated audit report, as an ISO 639-1 code such as
+            ``en``, optionally with a region such as ``pt-BR``. Defaults to ``en``
+            on the server when omitted. An invalid code raises
+            ``UnprocessableEntityError``.
         scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
             (Deprecated) Use ``run_pre_scan``. Recent Hub versions ignore the list
             and pick the scan suites from ``mode``. When ``run_pre_scan`` is omitted,
@@ -618,8 +620,10 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
         report_language : str | Omit
-            Language of the generated audit report, as a language code such as ``en``.
-            Defaults to ``en`` on the server when omitted.
+            Language of the generated audit report, as an ISO 639-1 code such as
+            ``en``, optionally with a region such as ``pt-BR``. Defaults to ``en``
+            on the server when omitted. An invalid code raises
+            ``UnprocessableEntityError``.
         scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
             (Deprecated) Use ``run_pre_scan``. Recent Hub versions ignore the list
             and pick the scan suites from ``mode``. When ``run_pre_scan`` is omitted,
