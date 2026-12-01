@@ -44,6 +44,7 @@ from ..types.dataset import (
 from ..types.scenario import Scenario
 from ._interaction_helpers import (
     is_legacy_upload_item,
+    normalize_interactions,
     fill_upload_item_positions,
     translate_legacy_upload_item,
     upload_item_needs_position_fill,
@@ -116,6 +117,17 @@ def _maybe_translate_items(items: List[dict[str, Any]]) -> List[dict[str, Any]]:
         translate_legacy_upload_item(it) if is_legacy_upload_item(it) else fill_upload_item_positions(it)
         for it in items
     ]
+
+
+def _normalize_bulk_scenarios(scenarios: Iterable[BulkScenarioInput]) -> List[Dict[str, Any]]:
+    """Default interaction positions and normalize checks, as `scenarios.create` does."""
+    out: List[Dict[str, Any]] = []
+    for scenario in scenarios:
+        item: Dict[str, Any] = dict(scenario)
+        if "interactions" in item:
+            item["interactions"] = normalize_interactions(item["interactions"])
+        out.append(item)
+    return out
 
 
 def _prepare_upload_data(
@@ -1027,7 +1039,7 @@ class DatasetsResource(SyncAPIResource):
         response = self._post(
             f"/v2/datasets/{dataset_id}/scenarios/bulk",
             body=maybe_transform(
-                {"scenarios": scenarios},
+                {"scenarios": _normalize_bulk_scenarios(scenarios)},
                 BulkCreateDatasetScenariosParams,
             ),
             options=make_request_options(
@@ -2154,7 +2166,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         response = await self._post(
             f"/v2/datasets/{dataset_id}/scenarios/bulk",
             body=await async_maybe_transform(
-                {"scenarios": scenarios},
+                {"scenarios": _normalize_bulk_scenarios(scenarios)},
                 BulkCreateDatasetScenariosParams,
             ),
             options=make_request_options(

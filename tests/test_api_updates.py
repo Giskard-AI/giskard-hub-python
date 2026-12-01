@@ -163,12 +163,15 @@ def test_bulk_create_scenarios(client: HubClient, respx_mock: MockRouter) -> Non
 
     result = client.datasets.bulk_create_scenarios(
         ID,
-        scenarios=[{"tags": ["billing"], "status": "draft", "interactions": [{"position": 0, "input": {"q": "hi"}}]}],
+        scenarios=[
+            {"tags": ["billing"], "status": "draft", "interactions": [{"input": {"q": "hi"}}, {"input": {"q": "bye"}}]}
+        ],
     )
 
     body = json.loads(route.calls.last.request.read())
     assert body["scenarios"][0]["tags"] == ["billing"]
     assert body["scenarios"][0]["status"] == "draft"
+    assert [i["position"] for i in body["scenarios"][0]["interactions"]] == [0, 1]
     assert result.created_count == 1
     assert result.scenario_ids == [ID]
 
