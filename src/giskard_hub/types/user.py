@@ -1,10 +1,10 @@
 """User types."""
 
-from typing import Optional
+from typing import List, Optional
 
 from .._models import BaseModel
 
-__all__ = ["TaskUser", "User", "UserReference", "GroupReference"]
+__all__ = ["User", "UserReference", "GroupReference"]
 
 
 class GroupReference(BaseModel):
@@ -17,14 +17,8 @@ class UserReference(BaseModel):
     name: str
 
 
-class TaskUser(BaseModel):
-    """User embedded on a task.
-
-    Matches ``TaskUserAPIResource``: an id and a display name.
-    """
-
+class User(BaseModel):
     id: str
+    email: str
     name: Optional[str] = None
-
-
-User = TaskUser
+    groups: List[GroupReference] = []

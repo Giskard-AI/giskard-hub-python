@@ -5,7 +5,7 @@ from datetime import datetime
 from typing_extensions import Required
 
 from .check import InteractionParam
-from .common import TaskState, OrderByParam, TaskProgress, FilterValueParam
+from .common import TaskState, OrderByParam, TaskProgress, FilterValueParam, TaskProgressParam
 from .._types import FileTypes, SequenceNotStr
 from .._models import BaseModel
 from .scenario import ScenarioStatus
@@ -109,6 +109,7 @@ class DatasetImportParams(TypedDict, total=False):
 class DatasetUpdateParams(TypedDict, total=False):
     description: Optional[str]
     name: Optional[str]
+    status: Optional[TaskProgressParam]
     input_schema: Optional[Dict[str, Any]]
     output_schema: Optional[Dict[str, Any]]
 

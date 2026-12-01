@@ -24,7 +24,7 @@ from .._response import (
 )
 from .._analytics import capture_event, make_distinct_id
 from .._base_client import make_request_options
-from ..types.common import APIResponse, APIPaginatedMetadata, APIPaginatedResponse
+from ..types.common import APIResponse, TaskProgressParam, APIPaginatedMetadata, APIPaginatedResponse
 from ..types.credit import CreditEstimate
 from ..types.dataset import (
     Dataset,
@@ -62,6 +62,8 @@ _LEGACY_UPLOAD_DEPRECATION = (
 _LIST_TEST_CASES_DEPRECATION = "`datasets.list_test_cases` is deprecated; use `datasets.list_scenarios` instead."
 
 _SEARCH_TEST_CASES_DEPRECATION = "`datasets.search_test_cases` is deprecated; use `datasets.search_scenarios` instead."
+
+_UPDATE_STATUS_DEPRECATION = "`datasets.update(status=...)` is deprecated. Recent Hub versions ignore it."
 
 _GENERATE_SCENARIO_BASED_DEPRECATION = (
     "`datasets.generate_scenario_based` is deprecated; use `datasets.generate_preset_based` instead."
@@ -400,6 +402,7 @@ class DatasetsResource(SyncAPIResource):
         *,
         description: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
+        status: Optional[TaskProgressParam] | Omit = omit,
         input_schema: Optional[Dict[str, Any]] | Omit = omit,
         output_schema: Optional[Dict[str, Any]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -419,6 +422,8 @@ class DatasetsResource(SyncAPIResource):
             Description of the dataset to update.
         name : Optional[str]
             Name of the dataset to update.
+        status : Optional[TaskProgressParam]
+            (Deprecated) Recent Hub versions ignore this field.
         input_schema : Dict[str, Any] | None | Omit
             Updated JSON schema describing the expected shape of scenario
             inputs.
@@ -447,6 +452,8 @@ class DatasetsResource(SyncAPIResource):
         ValueError
             If `dataset_id` is empty.
         """
+        if not isinstance(status, Omit):
+            warnings.warn(_UPDATE_STATUS_DEPRECATION, DeprecationWarning, stacklevel=2)
         if not dataset_id:
             raise ValueError(f"Expected a non-empty value for `dataset_id` but received {dataset_id!r}")
         response = self._patch(
@@ -455,6 +462,7 @@ class DatasetsResource(SyncAPIResource):
                 {
                     "description": description,
                     "name": name,
+                    "status": status,
                     "input_schema": input_schema,
                     "output_schema": output_schema,
                 },
@@ -1527,6 +1535,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         *,
         description: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
+        status: Optional[TaskProgressParam] | Omit = omit,
         input_schema: Optional[Dict[str, Any]] | Omit = omit,
         output_schema: Optional[Dict[str, Any]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -1546,6 +1555,8 @@ class AsyncDatasetsResource(AsyncAPIResource):
             Description of the dataset to update.
         name : Optional[str]
             Name of the dataset to update.
+        status : Optional[TaskProgressParam]
+            (Deprecated) Recent Hub versions ignore this field.
         input_schema : Dict[str, Any] | None | Omit
             Updated JSON schema describing the expected shape of scenario
             inputs.
@@ -1574,6 +1585,8 @@ class AsyncDatasetsResource(AsyncAPIResource):
         ValueError
             If `dataset_id` is empty.
         """
+        if not isinstance(status, Omit):
+            warnings.warn(_UPDATE_STATUS_DEPRECATION, DeprecationWarning, stacklevel=2)
         if not dataset_id:
             raise ValueError(f"Expected a non-empty value for `dataset_id` but received {dataset_id!r}")
         response = await self._patch(
@@ -1582,6 +1595,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
                 {
                     "description": description,
                     "name": name,
+                    "status": status,
                     "input_schema": input_schema,
                     "output_schema": output_schema,
                 },

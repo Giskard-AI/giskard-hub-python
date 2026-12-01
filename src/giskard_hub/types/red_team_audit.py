@@ -38,11 +38,6 @@ __all__ = [
     "RedTeamAuditRiskModelScenario",
     "RedTeamAuditRiskModel",
     "RedTeamAuditContent",
-    "AuditAttestationIneligibilityCode",
-    "AuditAttestationRequestStatus",
-    "AuditAttestationRequest",
-    "AuditAttestationIneligibility",
-    "AuditAttestationEligibility",
     "RedTeamAuditCreateParams",
     "RedTeamAuditListParams",
     "RedTeamAuditUploadParams",
@@ -67,7 +62,7 @@ RedTeamAuditStatus: TypeAlias = Literal[
     "timed_out",
 ]
 
-RedTeamAuditScanType: TypeAlias = Literal["vulnerability", "lidar"]
+RedTeamAuditScanType: TypeAlias = Literal["vulnerability", "garak", "deepteam", "lidar"]
 
 RedTeamAuditEvaluationUploadStatus: TypeAlias = Literal["not_started", "uploaded", "skipped", "error"]
 
@@ -285,50 +280,6 @@ class RedTeamAuditContent(BaseModel):
     remediations: List[RedTeamAuditRemediation]
 
 
-AuditAttestationIneligibilityCode: TypeAlias = Literal[
-    "audit_not_finished",
-    "not_full_audit",
-    "imported_audit",
-    "not_latest_full_audit",
-    "already_approved",
-    "open_request_exists",
-    "missing_retest",
-]
-
-AuditAttestationRequestStatus: TypeAlias = Literal["under_review", "approved", "rejected"]
-
-
-class AuditAttestationRequest(BaseModel):
-    """Customer-visible attestation request.
-
-    Retest progress lives on the evaluations in ``retest_evaluation_ids``
-    (oldest first, one per run). ``retest_evaluation_id`` is the latest, and
-    is null when there was nothing to retest or the evaluation was deleted.
-    """
-
-    id: str
-    audit_id: str
-    status: AuditAttestationRequestStatus
-    requested_at: datetime
-    requested_by_email: Optional[str] = None
-    retest_evaluation_id: Optional[str] = None
-    retest_evaluation_ids: List[str] = Field(default_factory=list)
-    decided_at: Optional[datetime] = None
-
-
-class AuditAttestationIneligibility(BaseModel):
-    code: AuditAttestationIneligibilityCode
-    message: str
-    finding_ids: List[str] = Field(default_factory=list)
-
-
-class AuditAttestationEligibility(BaseModel):
-    audit_id: str
-    eligible: bool
-    reasons: List[AuditAttestationIneligibility] = Field(default_factory=list)  # pyright: ignore[reportUnknownVariableType]
-    latest_request: Optional[AuditAttestationRequest] = None
-
-
 # ---------------------------------------------------------------------------
 # Params
 # ---------------------------------------------------------------------------
@@ -341,6 +292,7 @@ class RedTeamAuditCreateParams(TypedDict, total=False):
     name: Optional[str]
     run_pre_scan: bool
     mode: RedTeamAuditCoverageMode
+    scan_types: Optional[List[RedTeamAuditScanType]]
 
 
 class RedTeamAuditListParams(TypedDict, total=False):

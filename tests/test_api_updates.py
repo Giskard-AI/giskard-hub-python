@@ -9,7 +9,8 @@ import pytest
 from respx import MockRouter
 
 from giskard_hub import HubClient
-from giskard_hub.types import TaskUser, CreditEstimate
+from giskard_hub.types import Task, User
+from giskard_hub._models import construct_type
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -92,64 +93,15 @@ def test_create_audit_sends_run_pre_scan(client: HubClient, respx_mock: MockRout
 
 
 @pytest.mark.respx(base_url=base_url)
-def test_attestation_endpoints(client: HubClient, respx_mock: MockRouter) -> None:
-    estimate_route = respx_mock.post("/v2/red-team-audits/attestation-request/estimate").mock(
-        return_value=httpx.Response(
-            200,
-            json={"data": {"operation": "audit_attestation", "item_count": None, "estimated_amount": 1.5}},
-        )
-    )
-    eligibility_route = respx_mock.get(f"/v2/red-team-audits/{ID}/attestation").mock(
-        return_value=httpx.Response(
-            200,
-            json={
-                "data": {
-                    "audit_id": ID,
-                    "eligible": False,
-                    "reasons": [
-                        {
-                            "code": "missing_retest",
-                            "message": "Retest the findings first.",
-                            "finding_ids": ["F-1"],
-                        }
-                    ],
-                    "latest_request": None,
-                }
-            },
-        )
-    )
-    request_route = respx_mock.post(f"/v2/red-team-audits/{ID}/attestation-request").mock(
-        return_value=httpx.Response(
-            201,
-            json={
-                "data": {
-                    "id": ID,
-                    "audit_id": ID,
-                    "status": "under_review",
-                    "requested_at": NOW,
-                    "requested_by_email": "user@example.com",
-                    "retest_evaluation_id": None,
-                    "retest_evaluation_ids": [],
-                    "decided_at": None,
-                }
-            },
-        )
-    )
+def test_create_audit_maps_deprecated_scan_types(client: HubClient, respx_mock: MockRouter) -> None:
+    route = respx_mock.post("/v2/red-team-audits").mock(return_value=httpx.Response(200, json={"data": AUDIT}))
 
-    estimate = client.red_team_audits.estimate_attestation()
-    eligibility = client.red_team_audits.retrieve_attestation(ID)
-    request = client.red_team_audits.request_attestation(ID)
+    with pytest.warns(DeprecationWarning, match="scan_types"):
+        client.red_team_audits.create(project_id=ID, target_agent_id=ID, scan_types=[])
 
-    assert estimate_route.called
-    assert isinstance(estimate, CreditEstimate)
-    assert estimate.operation == "audit_attestation"
-    assert estimate.estimated_amount == 1.5
-    assert eligibility_route.called
-    assert eligibility.eligible is False
-    assert eligibility.reasons[0].code == "missing_retest"
-    assert request_route.called
-    assert request.status == "under_review"
-    assert request.retest_evaluation_id is None
+    body = json.loads(route.calls.last.request.read())
+    assert body["scan_types"] == []
+    assert body["run_pre_scan"] is False
 
 
 @pytest.mark.respx(base_url=base_url)
@@ -239,7 +191,13 @@ def test_update_dataset_and_knowledge_base_drop_removed_fields(client: HubClient
     assert json.loads(kb_route.calls.last.request.read()) == {"name": "renamed", "description": "docs"}
 
 
-def test_task_user_parses_without_email() -> None:
-    user = TaskUser.model_validate({"id": ID, "name": None})
-    assert user.id == ID
-    assert user.name is None
+def test_task_users_parse_without_email() -> None:
+    task = construct_type(
+        type_=Task,
+        value={"id": ID, "created_by": {"id": ID, "name": "Ana"}, "assignees": [{"id": ID, "name": None}]},
+    )
+    assert isinstance(task, Task)
+    assert isinstance(task.created_by, User)
+    assert task.created_by.name == "Ana"
+    assert task.created_by.email is None
+    assert task.assignees[0].id == ID

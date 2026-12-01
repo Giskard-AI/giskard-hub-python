@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from typing import Any, List, Tuple, Literal, Mapping, Iterable, Optional, cast, overload
 from pathlib import Path
 
@@ -25,7 +26,7 @@ from .._response import (
 )
 from .._analytics import capture_event, make_distinct_id
 from .._base_client import make_request_options
-from ..types.common import APIResponse, APIPaginatedMetadata
+from ..types.common import APIResponse, TaskProgressParam, APIPaginatedMetadata
 from ..types.knowledge_base import (
     KnowledgeBase,
     KnowledgeBaseListParams,
@@ -38,6 +39,10 @@ from ..types.knowledge_base import (
 )
 
 __all__ = ["KnowledgeBasesResource", "AsyncKnowledgeBasesResource"]
+
+_UPDATE_DEPRECATION = (
+    "`knowledge_bases.update(project_id=..., status=...)` is deprecated. Recent Hub versions ignore these fields."
+)
 
 
 class KnowledgeBasesResource(SyncAPIResource):
@@ -274,6 +279,8 @@ class KnowledgeBasesResource(SyncAPIResource):
         *,
         description: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        status: Optional[TaskProgressParam] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -291,6 +298,10 @@ class KnowledgeBasesResource(SyncAPIResource):
             Description of the knowledge base.
         name : Optional[str] | Omit
             Name of the knowledge base.
+        project_id : Optional[str] | Omit
+            (Deprecated) Recent Hub versions ignore this field.
+        status : Optional[TaskProgressParam] | Omit
+            (Deprecated) Recent Hub versions ignore this field.
 
         Other Parameters
         ----------------
@@ -313,6 +324,8 @@ class KnowledgeBasesResource(SyncAPIResource):
         ValueError
             If `knowledge_base_id` is empty.
         """
+        if not isinstance(project_id, Omit) or not isinstance(status, Omit):
+            warnings.warn(_UPDATE_DEPRECATION, DeprecationWarning, stacklevel=2)
         if not knowledge_base_id:
             raise ValueError(f"Expected a non-empty value for `knowledge_base_id` but received {knowledge_base_id!r}")
         response = self._patch(
@@ -321,6 +334,8 @@ class KnowledgeBasesResource(SyncAPIResource):
                 {
                     "description": description,
                     "name": name,
+                    "project_id": project_id,
+                    "status": status,
                 },
                 KnowledgeBaseUpdateParams,
             ),
@@ -883,6 +898,8 @@ class AsyncKnowledgeBasesResource(AsyncAPIResource):
         *,
         description: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        status: Optional[TaskProgressParam] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -900,6 +917,10 @@ class AsyncKnowledgeBasesResource(AsyncAPIResource):
             Description of the knowledge base.
         name : Optional[str] | Omit
             Name of the knowledge base.
+        project_id : Optional[str] | Omit
+            (Deprecated) Recent Hub versions ignore this field.
+        status : Optional[TaskProgressParam] | Omit
+            (Deprecated) Recent Hub versions ignore this field.
 
         Other Parameters
         ----------------
@@ -922,6 +943,8 @@ class AsyncKnowledgeBasesResource(AsyncAPIResource):
         ValueError
             If `knowledge_base_id` is empty.
         """
+        if not isinstance(project_id, Omit) or not isinstance(status, Omit):
+            warnings.warn(_UPDATE_DEPRECATION, DeprecationWarning, stacklevel=2)
         if not knowledge_base_id:
             raise ValueError(f"Expected a non-empty value for `knowledge_base_id` but received {knowledge_base_id!r}")
         response = await self._patch(
@@ -930,6 +953,8 @@ class AsyncKnowledgeBasesResource(AsyncAPIResource):
                 {
                     "description": description,
                     "name": name,
+                    "project_id": project_id,
+                    "status": status,
                 },
                 KnowledgeBaseUpdateParams,
             ),

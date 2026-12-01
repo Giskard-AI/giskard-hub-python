@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import warnings
 from typing import List, Mapping, Optional, cast
 
 import httpx
@@ -22,17 +23,33 @@ from ..types.red_team_audit import (
     RedTeamAudit,
     RedTeamAuditLogs,
     RedTeamAuditContent,
+    RedTeamAuditScanType,
     RedTeamAuditListParams,
-    AuditAttestationRequest,
     RedTeamAuditCoverageMode,
     RedTeamAuditCreateParams,
     RedTeamAuditUploadParams,
     RedTeamAuditEstimateParams,
-    AuditAttestationEligibility,
     RedTeamAuditRetrieveLogsParams,
 )
 
 __all__ = ["RedTeamAuditsResource", "AsyncRedTeamAuditsResource"]
+
+_SCAN_TYPES_DEPRECATION = (
+    "`scan_types` is deprecated. Use `run_pre_scan` instead. Recent Hub versions pick the scan suites from `mode`."
+)
+
+
+def _resolve_run_pre_scan(
+    run_pre_scan: bool | Omit,
+    scan_types: Optional[List[RedTeamAuditScanType]] | Omit,
+) -> bool | Omit:
+    """Map the deprecated `scan_types` onto `run_pre_scan` when only `scan_types` is given."""
+    if isinstance(scan_types, Omit):
+        return run_pre_scan
+    warnings.warn(_SCAN_TYPES_DEPRECATION, DeprecationWarning, stacklevel=3)
+    if isinstance(run_pre_scan, Omit) and scan_types is not None:
+        return bool(scan_types)
+    return run_pre_scan
 
 
 class RedTeamAuditsResource(SyncAPIResource):
@@ -64,6 +81,7 @@ class RedTeamAuditsResource(SyncAPIResource):
         name: Optional[str] | Omit = omit,
         run_pre_scan: bool | Omit = omit,
         mode: RedTeamAuditCoverageMode | Omit = omit,
+        scan_types: Optional[List[RedTeamAuditScanType]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -88,6 +106,11 @@ class RedTeamAuditsResource(SyncAPIResource):
             server when omitted.
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
+        scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
+            (Deprecated) Use ``run_pre_scan``. Recent Hub versions ignore the list
+            and pick the scan suites from ``mode``. When ``run_pre_scan`` is omitted,
+            an empty list sends ``run_pre_scan=False`` and a non-empty list sends
+            ``run_pre_scan=True``.
 
         Other Parameters
         ----------------
@@ -113,8 +136,9 @@ class RedTeamAuditsResource(SyncAPIResource):
                     "target_agent_id": target_agent_id,
                     "input_evaluation_ids": input_evaluation_ids,
                     "name": name,
-                    "run_pre_scan": run_pre_scan,
+                    "run_pre_scan": _resolve_run_pre_scan(run_pre_scan, scan_types),
                     "mode": mode,
+                    "scan_types": scan_types,
                 },
                 RedTeamAuditCreateParams,
             ),
@@ -530,146 +554,6 @@ class RedTeamAuditsResource(SyncAPIResource):
 
         return self._unwrap(response)
 
-    def estimate_attestation(
-        self,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> CreditEstimate:
-        """Estimate the credit cost of requesting an audit attestation.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        CreditEstimate
-            Estimated credit cost of an attestation request.
-        """
-        response = self._post(
-            "/v2/red-team-audits/attestation-request/estimate",
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=APIResponse[CreditEstimate],
-        )
-
-        return self._unwrap(response)
-
-    def retrieve_attestation(
-        self,
-        audit_id: str,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AuditAttestationEligibility:
-        """Check whether a red team audit can be submitted for attestation.
-
-        Parameters
-        ----------
-        audit_id : str
-            ID of the audit to check.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        AuditAttestationEligibility
-            Whether the audit is eligible, and why it is not when it isn't.
-
-        Raises
-        ------
-        ValueError
-            If `audit_id` is empty.
-        """
-        if not audit_id:
-            raise ValueError(f"Expected a non-empty value for `audit_id` but received {audit_id!r}")
-        response = self._get(
-            f"/v2/red-team-audits/{audit_id}/attestation",
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=APIResponse[AuditAttestationEligibility],
-        )
-
-        return self._unwrap(response)
-
-    def request_attestation(
-        self,
-        audit_id: str,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AuditAttestationRequest:
-        """Request attestation for a finished red team audit.
-
-        Parameters
-        ----------
-        audit_id : str
-            ID of the audit to attest.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        AuditAttestationRequest
-            The attestation request as shown to the customer.
-
-        Raises
-        ------
-        ValueError
-            If `audit_id` is empty.
-        """
-        if not audit_id:
-            raise ValueError(f"Expected a non-empty value for `audit_id` but received {audit_id!r}")
-        response = self._post(
-            f"/v2/red-team-audits/{audit_id}/attestation-request",
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=APIResponse[AuditAttestationRequest],
-        )
-
-        return self._unwrap(response)
-
 
 class AsyncRedTeamAuditsResource(AsyncAPIResource):
     @cached_property
@@ -700,6 +584,7 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
         name: Optional[str] | Omit = omit,
         run_pre_scan: bool | Omit = omit,
         mode: RedTeamAuditCoverageMode | Omit = omit,
+        scan_types: Optional[List[RedTeamAuditScanType]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -724,6 +609,11 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
             server when omitted.
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
+        scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
+            (Deprecated) Use ``run_pre_scan``. Recent Hub versions ignore the list
+            and pick the scan suites from ``mode``. When ``run_pre_scan`` is omitted,
+            an empty list sends ``run_pre_scan=False`` and a non-empty list sends
+            ``run_pre_scan=True``.
 
         Other Parameters
         ----------------
@@ -749,8 +639,9 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
                     "target_agent_id": target_agent_id,
                     "input_evaluation_ids": input_evaluation_ids,
                     "name": name,
-                    "run_pre_scan": run_pre_scan,
+                    "run_pre_scan": _resolve_run_pre_scan(run_pre_scan, scan_types),
                     "mode": mode,
+                    "scan_types": scan_types,
                 },
                 RedTeamAuditCreateParams,
             ),
@@ -1166,146 +1057,6 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
 
         return self._unwrap(response)
 
-    async def estimate_attestation(
-        self,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> CreditEstimate:
-        """Estimate the credit cost of requesting an audit attestation.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        CreditEstimate
-            Estimated credit cost of an attestation request.
-        """
-        response = await self._post(
-            "/v2/red-team-audits/attestation-request/estimate",
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=APIResponse[CreditEstimate],
-        )
-
-        return self._unwrap(response)
-
-    async def retrieve_attestation(
-        self,
-        audit_id: str,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AuditAttestationEligibility:
-        """Check whether a red team audit can be submitted for attestation.
-
-        Parameters
-        ----------
-        audit_id : str
-            ID of the audit to check.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        AuditAttestationEligibility
-            Whether the audit is eligible, and why it is not when it isn't.
-
-        Raises
-        ------
-        ValueError
-            If `audit_id` is empty.
-        """
-        if not audit_id:
-            raise ValueError(f"Expected a non-empty value for `audit_id` but received {audit_id!r}")
-        response = await self._get(
-            f"/v2/red-team-audits/{audit_id}/attestation",
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=APIResponse[AuditAttestationEligibility],
-        )
-
-        return self._unwrap(response)
-
-    async def request_attestation(
-        self,
-        audit_id: str,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AuditAttestationRequest:
-        """Request attestation for a finished red team audit.
-
-        Parameters
-        ----------
-        audit_id : str
-            ID of the audit to attest.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        AuditAttestationRequest
-            The attestation request as shown to the customer.
-
-        Raises
-        ------
-        ValueError
-            If `audit_id` is empty.
-        """
-        if not audit_id:
-            raise ValueError(f"Expected a non-empty value for `audit_id` but received {audit_id!r}")
-        response = await self._post(
-            f"/v2/red-team-audits/{audit_id}/attestation-request",
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=APIResponse[AuditAttestationRequest],
-        )
-
-        return self._unwrap(response)
-
 
 class RedTeamAuditsResourceWithRawResponse:
     def __init__(self, red_team_audits: RedTeamAuditsResource) -> None:
@@ -1334,15 +1085,6 @@ class RedTeamAuditsResourceWithRawResponse:
         )
         self.estimate = to_raw_response_wrapper(
             red_team_audits.estimate,
-        )
-        self.estimate_attestation = to_raw_response_wrapper(
-            red_team_audits.estimate_attestation,
-        )
-        self.retrieve_attestation = to_raw_response_wrapper(
-            red_team_audits.retrieve_attestation,
-        )
-        self.request_attestation = to_raw_response_wrapper(
-            red_team_audits.request_attestation,
         )
 
 
@@ -1374,15 +1116,6 @@ class AsyncRedTeamAuditsResourceWithRawResponse:
         self.estimate = async_to_raw_response_wrapper(
             red_team_audits.estimate,
         )
-        self.estimate_attestation = async_to_raw_response_wrapper(
-            red_team_audits.estimate_attestation,
-        )
-        self.retrieve_attestation = async_to_raw_response_wrapper(
-            red_team_audits.retrieve_attestation,
-        )
-        self.request_attestation = async_to_raw_response_wrapper(
-            red_team_audits.request_attestation,
-        )
 
 
 class RedTeamAuditsResourceWithStreamingResponse:
@@ -1413,15 +1146,6 @@ class RedTeamAuditsResourceWithStreamingResponse:
         self.estimate = to_streamed_response_wrapper(
             red_team_audits.estimate,
         )
-        self.estimate_attestation = to_streamed_response_wrapper(
-            red_team_audits.estimate_attestation,
-        )
-        self.retrieve_attestation = to_streamed_response_wrapper(
-            red_team_audits.retrieve_attestation,
-        )
-        self.request_attestation = to_streamed_response_wrapper(
-            red_team_audits.request_attestation,
-        )
 
 
 class AsyncRedTeamAuditsResourceWithStreamingResponse:
@@ -1451,13 +1175,4 @@ class AsyncRedTeamAuditsResourceWithStreamingResponse:
         )
         self.estimate = async_to_streamed_response_wrapper(
             red_team_audits.estimate,
-        )
-        self.estimate_attestation = async_to_streamed_response_wrapper(
-            red_team_audits.estimate_attestation,
-        )
-        self.retrieve_attestation = async_to_streamed_response_wrapper(
-            red_team_audits.retrieve_attestation,
-        )
-        self.request_attestation = async_to_streamed_response_wrapper(
-            red_team_audits.request_attestation,
         )

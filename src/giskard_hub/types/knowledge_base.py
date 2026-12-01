@@ -6,7 +6,7 @@ from typing_extensions import Required
 
 from pydantic import computed_field
 
-from .common import TaskState, OrderByParam, TaskProgress, FilterValueParam
+from .common import TaskState, OrderByParam, TaskProgress, FilterValueParam, TaskProgressParam
 from .._types import FileTypes, SequenceNotStr
 from .._models import BaseModel
 
@@ -121,6 +121,8 @@ class KnowledgeBaseCreateFromDocumentsParams(TypedDict, total=False):
 class KnowledgeBaseUpdateParams(TypedDict, total=False):
     description: Optional[str]
     name: Optional[str]
+    project_id: Optional[str]
+    status: Optional[TaskProgressParam]
 
 
 class KnowledgeBaseBulkDeleteParams(TypedDict, total=False):

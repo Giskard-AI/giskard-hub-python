@@ -500,8 +500,6 @@ Types:
 
 ```python
 from giskard_hub.types import (
-    AuditAttestationEligibility,
-    AuditAttestationRequest,
     CreditEstimate,
     RedTeamAudit,
     RedTeamAuditContent,
@@ -523,9 +521,6 @@ Methods:
 - <code title="get /v2/red-team-audits/{audit_id}/content">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">retrieve_content</a>(audit_id) -> <a href="./src/giskard_hub/types/red_team_audit.py">RedTeamAuditContent</a></code>
 - <code title="get /v2/red-team-audits/{audit_id}/logs">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">retrieve_logs</a>(audit_id, \*\*<a href="src/giskard_hub/types/red_team_audit.py">params</a>) -> <a href="./src/giskard_hub/types/red_team_audit.py">RedTeamAuditLogs</a></code>
 - <code title="post /v2/red-team-audits/estimate">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">estimate</a>(\*\*<a href="src/giskard_hub/types/red_team_audit.py">params</a>) -> <a href="./src/giskard_hub/types/credit.py">CreditEstimate</a></code>
-- <code title="post /v2/red-team-audits/attestation-request/estimate">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">estimate_attestation</a>() -> <a href="./src/giskard_hub/types/credit.py">CreditEstimate</a></code>
-- <code title="get /v2/red-team-audits/{audit_id}/attestation">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">retrieve_attestation</a>(audit_id) -> <a href="./src/giskard_hub/types/red_team_audit.py">AuditAttestationEligibility</a></code>
-- <code title="post /v2/red-team-audits/{audit_id}/attestation-request">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">request_attestation</a>(audit_id) -> <a href="./src/giskard_hub/types/red_team_audit.py">AuditAttestationRequest</a></code>
 
 # Usage
 
