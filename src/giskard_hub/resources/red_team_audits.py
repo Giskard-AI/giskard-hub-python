@@ -102,8 +102,9 @@ class RedTeamAuditsResource(SyncAPIResource):
         name : str | None | Omit
             Name of the audit.
         run_pre_scan : bool | Omit
-            Whether to run a pre-scan before the audit. Defaults to true on the
-            server when omitted.
+            Whether to run the pre-scan suites before a ``regular`` audit.
+            Defaults to true on the server when omitted. ``light`` audits never
+            run a pre-scan, so the server ignores this value for them.
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
         scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
@@ -605,8 +606,9 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
         name : str | None | Omit
             Name of the audit.
         run_pre_scan : bool | Omit
-            Whether to run a pre-scan before the audit. Defaults to true on the
-            server when omitted.
+            Whether to run the pre-scan suites before a ``regular`` audit.
+            Defaults to true on the server when omitted. ``light`` audits never
+            run a pre-scan, so the server ignores this value for them.
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
         scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
