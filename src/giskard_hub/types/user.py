@@ -19,6 +19,6 @@ class UserReference(BaseModel):
 
 class User(BaseModel):
     id: str
-    email: str
+    email: Optional[str] = None
     name: Optional[str] = None
     groups: List[GroupReference] = []

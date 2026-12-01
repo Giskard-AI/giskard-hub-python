@@ -9,8 +9,7 @@ import pytest
 from respx import MockRouter
 
 from giskard_hub import HubClient
-from giskard_hub.types import Task, User
-from giskard_hub._models import construct_type
+from giskard_hub.types import User
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -192,12 +191,7 @@ def test_update_dataset_and_knowledge_base_drop_removed_fields(client: HubClient
 
 
 def test_task_users_parse_without_email() -> None:
-    task = construct_type(
-        type_=Task,
-        value={"id": ID, "created_by": {"id": ID, "name": "Ana"}, "assignees": [{"id": ID, "name": None}]},
-    )
-    assert isinstance(task, Task)
-    assert isinstance(task.created_by, User)
-    assert task.created_by.name == "Ana"
-    assert task.created_by.email is None
-    assert task.assignees[0].id == ID
+    # Strict validation, as the client uses. Task responses omit the email.
+    user = User.model_validate({"id": ID, "name": "Ana"})
+    assert user.name == "Ana"
+    assert user.email is None
