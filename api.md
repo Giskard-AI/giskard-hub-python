@@ -226,6 +226,7 @@ from giskard_hub.types import (
     KnowledgeBaseDocumentRow,
     KnowledgeBaseDocumentDetail,
     APIPaginatedMetadata,
+    CreditEstimate,
 )
 ```
 
@@ -233,6 +234,7 @@ Methods:
 
 - <code title="post /v2/knowledge-bases">client.knowledge_bases.<a href="./src/giskard_hub/resources/knowledge_bases.py">create</a>(\*\*<a href="src/giskard_hub/types/knowledge_base.py">params</a>) -> <a href="./src/giskard_hub/types/knowledge_base.py">KnowledgeBase</a></code>
 - <code title="post /v2/knowledge-bases/from-documents">client.knowledge_bases.<a href="./src/giskard_hub/resources/knowledge_bases.py">create_from_documents</a>(\*\*<a href="src/giskard_hub/types/knowledge_base.py">params</a>) -> <a href="./src/giskard_hub/types/knowledge_base.py">KnowledgeBase</a></code>
+- <code title="post /v2/knowledge-bases/estimate">client.knowledge_bases.<a href="./src/giskard_hub/resources/knowledge_bases.py">estimate</a>() -> <a href="./src/giskard_hub/types/credit.py">CreditEstimate</a></code>
 - <code title="get /v2/knowledge-bases/{knowledge_base_id}">client.knowledge_bases.<a href="./src/giskard_hub/resources/knowledge_bases.py">retrieve</a>(knowledge_base_id) -> <a href="./src/giskard_hub/types/knowledge_base.py">KnowledgeBase</a></code>
 - <code title="patch /v2/knowledge-bases/{knowledge_base_id}">client.knowledge_bases.<a href="./src/giskard_hub/resources/knowledge_bases.py">update</a>(knowledge_base_id, \*\*<a href="src/giskard_hub/types/knowledge_base.py">params</a>) -> <a href="./src/giskard_hub/types/knowledge_base.py">KnowledgeBase</a></code>
 - <code title="get /v2/knowledge-bases">client.knowledge_bases.<a href="./src/giskard_hub/resources/knowledge_bases.py">list</a>(\*\*<a href="src/giskard_hub/types/knowledge_base.py">params</a>) -> List[<a href="./src/giskard_hub/types/knowledge_base.py">KnowledgeBase</a>]</code>

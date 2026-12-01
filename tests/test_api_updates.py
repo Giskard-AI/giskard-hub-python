@@ -29,6 +29,7 @@ AUDIT = {
     "output_dataset_name": None,
     "name": "audit",
     "mode": "regular",
+    "report_language": "en",
     "status": "finished",
     "created_at": NOW,
     "updated_at": NOW,
@@ -87,8 +88,10 @@ def test_create_audit_sends_run_pre_scan(client: HubClient, respx_mock: MockRout
     body = json.loads(route.calls.last.request.read())
     assert body["run_pre_scan"] is False
     assert "scan_types" not in body
+    assert "report_language" not in body
     assert audit.scan_types == ["vulnerability", "lidar"]
     assert audit.agent_request_count == 4
+    assert audit.report_language == "en"
 
 
 @pytest.mark.respx(base_url=base_url)
@@ -188,6 +191,31 @@ def test_update_dataset_and_knowledge_base_drop_removed_fields(client: HubClient
 
     assert json.loads(dataset_route.calls.last.request.read()) == {"name": "renamed"}
     assert json.loads(kb_route.calls.last.request.read()) == {"name": "renamed", "description": "docs"}
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_create_audit_sends_report_language(client: HubClient, respx_mock: MockRouter) -> None:
+    route = respx_mock.post("/v2/red-team-audits").mock(return_value=httpx.Response(200, json={"data": AUDIT}))
+
+    client.red_team_audits.create(
+        project_id=ID,
+        target_agent_id=ID,
+        report_language="fr",
+    )
+
+    body = json.loads(route.calls.last.request.read())
+    assert body["report_language"] == "fr"
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_retrieve_audit_without_report_language(client: HubClient, respx_mock: MockRouter) -> None:
+    # Older Hubs do not send report_language. The client validates responses strictly.
+    payload = {key: value for key, value in AUDIT.items() if key != "report_language"}
+    respx_mock.get(f"/v2/red-team-audits/{ID}").mock(return_value=httpx.Response(200, json={"data": payload}))
+
+    audit = client.red_team_audits.retrieve(ID)
+
+    assert audit.report_language == "en"
 
 
 def test_task_users_parse_without_email() -> None:

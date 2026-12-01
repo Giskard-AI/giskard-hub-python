@@ -41,6 +41,7 @@ class TestRedTeamAudits:
             name="name",
             run_pre_scan=False,
             mode="light",
+            report_language="fr",
         )
         assert_matches_type(RedTeamAudit, red_team_audit, path=["response"])
 
@@ -403,6 +404,7 @@ class TestAsyncRedTeamAudits:
             name="name",
             run_pre_scan=False,
             mode="light",
+            report_language="fr",
         )
         assert_matches_type(RedTeamAudit, red_team_audit, path=["response"])
 

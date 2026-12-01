@@ -27,6 +27,7 @@ from .._response import (
 from .._analytics import capture_event, make_distinct_id
 from .._base_client import make_request_options
 from ..types.common import APIResponse, TaskProgressParam, APIPaginatedMetadata
+from ..types.credit import CreditEstimate
 from ..types.knowledge_base import (
     KnowledgeBase,
     KnowledgeBaseListParams,
@@ -221,6 +222,44 @@ class KnowledgeBasesResource(SyncAPIResource):
             {"knowledge_base_id": getattr(result, "id", None)},
         )
         return result
+
+    def estimate(
+        self,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> CreditEstimate:
+        """Estimate the credit cost of creating a knowledge base.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        CreditEstimate
+            Estimated credit cost of creating a knowledge base.
+        """
+        response = self._post(
+            "/v2/knowledge-bases/estimate",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=APIResponse[CreditEstimate],
+        )
+
+        return self._unwrap(response)
 
     def retrieve(
         self,
@@ -841,6 +880,44 @@ class AsyncKnowledgeBasesResource(AsyncAPIResource):
         )
         return result
 
+    async def estimate(
+        self,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> CreditEstimate:
+        """Estimate the credit cost of creating a knowledge base.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        CreditEstimate
+            Estimated credit cost of creating a knowledge base.
+        """
+        response = await self._post(
+            "/v2/knowledge-bases/estimate",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=APIResponse[CreditEstimate],
+        )
+
+        return self._unwrap(response)
+
     async def retrieve(
         self,
         knowledge_base_id: str,
@@ -1293,6 +1370,9 @@ class KnowledgeBasesResourceWithRawResponse:
         self.create_from_documents = to_raw_response_wrapper(
             knowledge_bases.create_from_documents,
         )
+        self.estimate = to_raw_response_wrapper(
+            knowledge_bases.estimate,
+        )
         self.retrieve = to_raw_response_wrapper(
             knowledge_bases.retrieve,
         )
@@ -1325,6 +1405,9 @@ class AsyncKnowledgeBasesResourceWithRawResponse:
         )
         self.create_from_documents = async_to_raw_response_wrapper(
             knowledge_bases.create_from_documents,
+        )
+        self.estimate = async_to_raw_response_wrapper(
+            knowledge_bases.estimate,
         )
         self.retrieve = async_to_raw_response_wrapper(
             knowledge_bases.retrieve,
@@ -1359,6 +1442,9 @@ class KnowledgeBasesResourceWithStreamingResponse:
         self.create_from_documents = to_streamed_response_wrapper(
             knowledge_bases.create_from_documents,
         )
+        self.estimate = to_streamed_response_wrapper(
+            knowledge_bases.estimate,
+        )
         self.retrieve = to_streamed_response_wrapper(
             knowledge_bases.retrieve,
         )
@@ -1391,6 +1477,9 @@ class AsyncKnowledgeBasesResourceWithStreamingResponse:
         )
         self.create_from_documents = async_to_streamed_response_wrapper(
             knowledge_bases.create_from_documents,
+        )
+        self.estimate = async_to_streamed_response_wrapper(
+            knowledge_bases.estimate,
         )
         self.retrieve = async_to_streamed_response_wrapper(
             knowledge_bases.retrieve,

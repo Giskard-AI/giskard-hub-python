@@ -6,6 +6,7 @@ import pytest
 from respx import MockRouter
 
 from giskard_hub import HubClient
+from giskard_hub.types import CreditEstimate, CreditUsageSummary
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -69,3 +70,46 @@ def test_retrieve_credits_accepts_fractional_amounts(client: HubClient, respx_mo
 
     assert usage.available_balance == 1699.9
     assert usage.reserved_amount == 0.1
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_estimate_knowledge_base(client: HubClient, respx_mock: MockRouter) -> None:
+    route = respx_mock.post("/v2/knowledge-bases/estimate").mock(
+        return_value=httpx.Response(
+            200,
+            json={"data": {"operation": "knowledge_base", "item_count": 1, "estimated_amount": 2.5}},
+        )
+    )
+
+    estimate = client.knowledge_bases.estimate()
+
+    assert route.calls.last.request.content == b""
+    assert isinstance(estimate, CreditEstimate)
+    assert estimate.operation == "knowledge_base"
+    assert estimate.item_count == 1
+    assert estimate.estimated_amount == 2.5
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_retrieve_credits_parses_low_balance_threshold(client: HubClient, respx_mock: MockRouter) -> None:
+    respx_mock.get("/v2/usage/credits").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "available_balance": 10,
+                    "reserved_amount": 1,
+                    "settled_consumption": 2,
+                    "debits": 2,
+                    "refunds": 0,
+                    "net_movement": -2,
+                    "low_balance_threshold": 5.5,
+                }
+            },
+        )
+    )
+
+    usage = client.usage.retrieve_credits()
+
+    assert isinstance(usage, CreditUsageSummary)
+    assert usage.low_balance_threshold == 5.5

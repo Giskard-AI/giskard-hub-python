@@ -21,6 +21,7 @@ CreditOperation: TypeAlias = Literal[
     "audit_attestation",
     "run_check",
     "playground",
+    "knowledge_base",
 ]
 
 
@@ -37,6 +38,7 @@ class CreditUsageSummary(BaseModel):
     debits: float
     refunds: float
     net_movement: float
+    low_balance_threshold: Optional[float] = None
 
 
 class UsageRetrieveCreditsParams(TypedDict, total=False):

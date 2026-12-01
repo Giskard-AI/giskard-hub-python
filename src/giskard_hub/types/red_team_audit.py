@@ -110,6 +110,8 @@ class RedTeamAudit(BaseModel):
     output_dataset_name: Optional[str] = None
     name: Optional[str] = None
     mode: RedTeamAuditCoverageMode
+    # Older Hubs omit this field and only produce English reports.
+    report_language: str = "en"
     status: RedTeamAuditStatus
     created_at: datetime
     updated_at: datetime
@@ -292,6 +294,7 @@ class RedTeamAuditCreateParams(TypedDict, total=False):
     name: Optional[str]
     run_pre_scan: bool
     mode: RedTeamAuditCoverageMode
+    report_language: str
     scan_types: Optional[List[RedTeamAuditScanType]]
 
 

@@ -22,6 +22,7 @@ AUDIT: Dict[str, Any] = {
     "output_dataset_name": None,
     "name": "imported",
     "mode": "regular",
+    "report_language": "en",
     "status": "finished",
     "created_at": "2026-11-02T10:00:00Z",
     "updated_at": "2026-11-02T10:00:00Z",

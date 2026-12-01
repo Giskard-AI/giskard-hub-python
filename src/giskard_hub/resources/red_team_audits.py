@@ -81,6 +81,7 @@ class RedTeamAuditsResource(SyncAPIResource):
         name: Optional[str] | Omit = omit,
         run_pre_scan: bool | Omit = omit,
         mode: RedTeamAuditCoverageMode | Omit = omit,
+        report_language: str | Omit = omit,
         scan_types: Optional[List[RedTeamAuditScanType]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -107,6 +108,11 @@ class RedTeamAuditsResource(SyncAPIResource):
             run a pre-scan, so the server ignores this value for them.
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
+        report_language : str | Omit
+            Language of the generated audit report, as an ISO 639-1 code such as
+            ``en``, optionally with a region such as ``pt-BR``. Defaults to ``en``
+            on the server when omitted. An invalid code raises
+            ``UnprocessableEntityError``.
         scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
             (Deprecated) Use ``run_pre_scan``. Recent Hub versions ignore the list
             and pick the scan suites from ``mode``. When ``run_pre_scan`` is omitted,
@@ -139,6 +145,7 @@ class RedTeamAuditsResource(SyncAPIResource):
                     "name": name,
                     "run_pre_scan": _resolve_run_pre_scan(run_pre_scan, scan_types),
                     "mode": mode,
+                    "report_language": report_language,
                     "scan_types": scan_types,
                 },
                 RedTeamAuditCreateParams,
@@ -585,6 +592,7 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
         name: Optional[str] | Omit = omit,
         run_pre_scan: bool | Omit = omit,
         mode: RedTeamAuditCoverageMode | Omit = omit,
+        report_language: str | Omit = omit,
         scan_types: Optional[List[RedTeamAuditScanType]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -611,6 +619,11 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
             run a pre-scan, so the server ignores this value for them.
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
+        report_language : str | Omit
+            Language of the generated audit report, as an ISO 639-1 code such as
+            ``en``, optionally with a region such as ``pt-BR``. Defaults to ``en``
+            on the server when omitted. An invalid code raises
+            ``UnprocessableEntityError``.
         scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
             (Deprecated) Use ``run_pre_scan``. Recent Hub versions ignore the list
             and pick the scan suites from ``mode``. When ``run_pre_scan`` is omitted,
@@ -643,6 +656,7 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
                     "name": name,
                     "run_pre_scan": _resolve_run_pre_scan(run_pre_scan, scan_types),
                     "mode": mode,
+                    "report_language": report_language,
                     "scan_types": scan_types,
                 },
                 RedTeamAuditCreateParams,
