@@ -208,6 +208,17 @@ def test_create_audit_sends_report_language(client: HubClient, respx_mock: MockR
 
 
 @pytest.mark.respx(base_url=base_url)
+def test_retrieve_audit_without_report_language(client: HubClient, respx_mock: MockRouter) -> None:
+    # Older Hubs do not send report_language. The client validates responses strictly.
+    payload = {key: value for key, value in AUDIT.items() if key != "report_language"}
+    respx_mock.get(f"/v2/red-team-audits/{ID}").mock(return_value=httpx.Response(200, json={"data": payload}))
+
+    audit = client.red_team_audits.retrieve(ID)
+
+    assert audit.report_language == "en"
+
+
+@pytest.mark.respx(base_url=base_url)
 def test_estimate_knowledge_base(client: HubClient, respx_mock: MockRouter) -> None:
     route = respx_mock.post("/v2/knowledge-bases/estimate").mock(
         return_value=httpx.Response(

@@ -110,7 +110,8 @@ class RedTeamAudit(BaseModel):
     output_dataset_name: Optional[str] = None
     name: Optional[str] = None
     mode: RedTeamAuditCoverageMode
-    report_language: str
+    # Older Hubs omit this field and only produce English reports.
+    report_language: str = "en"
     status: RedTeamAuditStatus
     created_at: datetime
     updated_at: datetime
