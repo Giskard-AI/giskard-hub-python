@@ -39,7 +39,7 @@ class TestRedTeamAudits:
             target_agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             input_evaluation_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             name="name",
-            scan_types=["vulnerability"],
+            run_pre_scan=False,
             mode="light",
         )
         assert_matches_type(RedTeamAudit, red_team_audit, path=["response"])
@@ -401,7 +401,7 @@ class TestAsyncRedTeamAudits:
             target_agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             input_evaluation_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             name="name",
-            scan_types=["vulnerability"],
+            run_pre_scan=False,
             mode="light",
         )
         assert_matches_type(RedTeamAudit, red_team_audit, path=["response"])

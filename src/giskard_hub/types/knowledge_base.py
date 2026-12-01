@@ -1,6 +1,6 @@
 """Knowledge base domain types."""
 
-from typing import Dict, List, Literal, Optional, TypedDict
+from typing import Dict, List, Literal, Iterable, Optional, TypedDict
 from datetime import datetime
 from typing_extensions import Required
 
@@ -18,6 +18,8 @@ __all__ = [
     "KnowledgeBaseDocumentDetail",
     "KnowledgeBaseListParams",
     "KnowledgeBaseCreateParams",
+    "KnowledgeBaseCreateFromDocumentsParams",
+    "KnowledgeBaseDocumentInput",
     "KnowledgeBaseUpdateParams",
     "KnowledgeBaseBulkDeleteParams",
     "KnowledgeBaseSearchDocumentsParams",
@@ -102,6 +104,18 @@ class KnowledgeBaseCreateParams(TypedDict, total=False):
     document_column: str
     topic_column: str
     file: Required[FileTypes]
+
+
+class KnowledgeBaseDocumentInput(TypedDict, total=False):
+    text: Required[str]
+    topic: Optional[str]
+
+
+class KnowledgeBaseCreateFromDocumentsParams(TypedDict, total=False):
+    project_id: Required[str]
+    name: Required[str]
+    description: Optional[str]
+    documents: Required[Iterable[KnowledgeBaseDocumentInput]]
 
 
 class KnowledgeBaseUpdateParams(TypedDict, total=False):

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import warnings
-from typing import Any, Dict, List, Tuple, Literal, Mapping, Optional, cast, overload
+from typing import Any, Dict, List, Tuple, Literal, Mapping, Iterable, Optional, cast, overload
 from pathlib import Path
 
 import httpx
@@ -28,11 +28,14 @@ from ..types.common import APIResponse, TaskProgressParam, APIPaginatedMetadata,
 from ..types.credit import CreditEstimate
 from ..types.dataset import (
     Dataset,
+    BulkScenarioInput,
     DatasetListParams,
     DatasetCreateParams,
     DatasetImportParams,
     DatasetUpdateParams,
     DatasetBulkDeleteParams,
+    BulkCreateDatasetScenarios,
+    BulkCreateDatasetScenariosParams,
     DatasetEstimatePresetBasedParams,
     DatasetGeneratePresetBasedParams,
     DatasetEstimateDocumentBasedParams,
@@ -41,6 +44,7 @@ from ..types.dataset import (
 from ..types.scenario import Scenario
 from ._interaction_helpers import (
     is_legacy_upload_item,
+    normalize_interactions,
     fill_upload_item_positions,
     translate_legacy_upload_item,
     upload_item_needs_position_fill,
@@ -58,6 +62,8 @@ _LEGACY_UPLOAD_DEPRECATION = (
 _LIST_TEST_CASES_DEPRECATION = "`datasets.list_test_cases` is deprecated; use `datasets.list_scenarios` instead."
 
 _SEARCH_TEST_CASES_DEPRECATION = "`datasets.search_test_cases` is deprecated; use `datasets.search_scenarios` instead."
+
+_UPDATE_STATUS_DEPRECATION = "`datasets.update(status=...)` is deprecated. Recent Hub versions ignore it."
 
 _GENERATE_SCENARIO_BASED_DEPRECATION = (
     "`datasets.generate_scenario_based` is deprecated; use `datasets.generate_preset_based` instead."
@@ -113,6 +119,17 @@ def _maybe_translate_items(items: List[dict[str, Any]]) -> List[dict[str, Any]]:
         translate_legacy_upload_item(it) if is_legacy_upload_item(it) else fill_upload_item_positions(it)
         for it in items
     ]
+
+
+def _normalize_bulk_scenarios(scenarios: Iterable[BulkScenarioInput]) -> List[Dict[str, Any]]:
+    """Default interaction positions and normalize checks, as `scenarios.create` does."""
+    out: List[Dict[str, Any]] = []
+    for scenario in scenarios:
+        item: Dict[str, Any] = dict(scenario)
+        if "interactions" in item:
+            item["interactions"] = normalize_interactions(item["interactions"])
+        out.append(item)
+    return out
 
 
 def _prepare_upload_data(
@@ -406,7 +423,7 @@ class DatasetsResource(SyncAPIResource):
         name : Optional[str]
             Name of the dataset to update.
         status : Optional[TaskProgressParam]
-            Status of the dataset to update.
+            (Deprecated) Recent Hub versions ignore this field.
         input_schema : Dict[str, Any] | None | Omit
             Updated JSON schema describing the expected shape of scenario
             inputs.
@@ -435,6 +452,8 @@ class DatasetsResource(SyncAPIResource):
         ValueError
             If `dataset_id` is empty.
         """
+        if not isinstance(status, Omit):
+            warnings.warn(_UPDATE_STATUS_DEPRECATION, DeprecationWarning, stacklevel=2)
         if not dataset_id:
             raise ValueError(f"Expected a non-empty value for `dataset_id` but received {dataset_id!r}")
         response = self._patch(
@@ -980,6 +999,65 @@ class DatasetsResource(SyncAPIResource):
 
         return self._unwrap(response)
 
+    def bulk_create_scenarios(
+        self,
+        dataset_id: str,
+        *,
+        scenarios: Iterable[BulkScenarioInput],
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> BulkCreateDatasetScenarios:
+        """Create up to 100 scenarios in a dataset in one request.
+
+        Parameters
+        ----------
+        dataset_id : str
+            ID of the dataset to add scenarios to.
+        scenarios : Iterable[BulkScenarioInput]
+            Scenarios to create. The API accepts 1 to 100 scenarios per call.
+            Each item may include ``tags``, ``interactions``, and ``status``.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        BulkCreateDatasetScenarios
+            The dataset id, how many scenarios were created, and their ids.
+
+        Raises
+        ------
+        ValueError
+            If `dataset_id` is empty.
+        """
+        if not dataset_id:
+            raise ValueError(f"Expected a non-empty value for `dataset_id` but received {dataset_id!r}")
+        response = self._post(
+            f"/v2/datasets/{dataset_id}/scenarios/bulk",
+            body=maybe_transform(
+                {"scenarios": _normalize_bulk_scenarios(scenarios)},
+                BulkCreateDatasetScenariosParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=APIResponse[BulkCreateDatasetScenarios],
+        )
+
+        return self._unwrap(response)
+
     def list_scenarios(
         self,
         dataset_id: str,
@@ -1478,7 +1556,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         name : Optional[str]
             Name of the dataset to update.
         status : Optional[TaskProgressParam]
-            Status of the dataset to update.
+            (Deprecated) Recent Hub versions ignore this field.
         input_schema : Dict[str, Any] | None | Omit
             Updated JSON schema describing the expected shape of scenario
             inputs.
@@ -1507,6 +1585,8 @@ class AsyncDatasetsResource(AsyncAPIResource):
         ValueError
             If `dataset_id` is empty.
         """
+        if not isinstance(status, Omit):
+            warnings.warn(_UPDATE_STATUS_DEPRECATION, DeprecationWarning, stacklevel=2)
         if not dataset_id:
             raise ValueError(f"Expected a non-empty value for `dataset_id` but received {dataset_id!r}")
         response = await self._patch(
@@ -2052,6 +2132,65 @@ class AsyncDatasetsResource(AsyncAPIResource):
 
         return self._unwrap(response)
 
+    async def bulk_create_scenarios(
+        self,
+        dataset_id: str,
+        *,
+        scenarios: Iterable[BulkScenarioInput],
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> BulkCreateDatasetScenarios:
+        """Create up to 100 scenarios in a dataset in one request.
+
+        Parameters
+        ----------
+        dataset_id : str
+            ID of the dataset to add scenarios to.
+        scenarios : Iterable[BulkScenarioInput]
+            Scenarios to create. The API accepts 1 to 100 scenarios per call.
+            Each item may include ``tags``, ``interactions``, and ``status``.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        BulkCreateDatasetScenarios
+            The dataset id, how many scenarios were created, and their ids.
+
+        Raises
+        ------
+        ValueError
+            If `dataset_id` is empty.
+        """
+        if not dataset_id:
+            raise ValueError(f"Expected a non-empty value for `dataset_id` but received {dataset_id!r}")
+        response = await self._post(
+            f"/v2/datasets/{dataset_id}/scenarios/bulk",
+            body=await async_maybe_transform(
+                {"scenarios": _normalize_bulk_scenarios(scenarios)},
+                BulkCreateDatasetScenariosParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=APIResponse[BulkCreateDatasetScenarios],
+        )
+
+        return self._unwrap(response)
+
     async def list_scenarios(
         self,
         dataset_id: str,
@@ -2339,6 +2478,9 @@ class DatasetsResourceWithRawResponse:
         self.list_tags = to_raw_response_wrapper(
             datasets.list_tags,
         )
+        self.bulk_create_scenarios = to_raw_response_wrapper(
+            datasets.bulk_create_scenarios,
+        )
         self.list_scenarios = to_raw_response_wrapper(
             datasets.list_scenarios,
         )
@@ -2395,6 +2537,9 @@ class AsyncDatasetsResourceWithRawResponse:
         )
         self.list_tags = async_to_raw_response_wrapper(
             datasets.list_tags,
+        )
+        self.bulk_create_scenarios = async_to_raw_response_wrapper(
+            datasets.bulk_create_scenarios,
         )
         self.list_scenarios = async_to_raw_response_wrapper(
             datasets.list_scenarios,
@@ -2453,6 +2598,9 @@ class DatasetsResourceWithStreamingResponse:
         self.list_tags = to_streamed_response_wrapper(
             datasets.list_tags,
         )
+        self.bulk_create_scenarios = to_streamed_response_wrapper(
+            datasets.bulk_create_scenarios,
+        )
         self.list_scenarios = to_streamed_response_wrapper(
             datasets.list_scenarios,
         )
@@ -2509,6 +2657,9 @@ class AsyncDatasetsResourceWithStreamingResponse:
         )
         self.list_tags = async_to_streamed_response_wrapper(
             datasets.list_tags,
+        )
+        self.bulk_create_scenarios = async_to_streamed_response_wrapper(
+            datasets.bulk_create_scenarios,
         )
         self.list_scenarios = async_to_streamed_response_wrapper(
             datasets.list_scenarios,

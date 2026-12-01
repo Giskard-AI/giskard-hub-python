@@ -102,6 +102,8 @@ class RedTeamAudit(BaseModel):
     project_id: str
     target_agent_id: str
     input_evaluation_ids: List[str]
+    scan_types: List[RedTeamAuditScanType] = Field(default_factory=list)  # pyright: ignore[reportUnknownVariableType]
+    completed_scan_types: List[RedTeamAuditScanType] = Field(default_factory=list)  # pyright: ignore[reportUnknownVariableType]
     output_evaluation_id: Optional[str] = None
     output_evaluation_name: Optional[str] = None
     output_dataset_id: Optional[str] = None
@@ -128,6 +130,7 @@ class RedTeamAudit(BaseModel):
     has_audit_content: bool = False
     has_intermediate_archive: bool = False
     progress: Optional[RedTeamAuditProgress] = None
+    agent_request_count: Optional[int] = None
 
 
 class RedTeamAuditLogChunk(BaseModel):
@@ -287,8 +290,9 @@ class RedTeamAuditCreateParams(TypedDict, total=False):
     target_agent_id: Required[str]
     input_evaluation_ids: SequenceNotStr[str]
     name: Optional[str]
-    scan_types: Optional[List[RedTeamAuditScanType]]
+    run_pre_scan: bool
     mode: RedTeamAuditCoverageMode
+    scan_types: Optional[List[RedTeamAuditScanType]]
 
 
 class RedTeamAuditListParams(TypedDict, total=False):

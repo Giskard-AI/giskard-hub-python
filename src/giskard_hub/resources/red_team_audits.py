@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import warnings
 from typing import List, Mapping, Optional, cast
 
 import httpx
@@ -33,6 +34,23 @@ from ..types.red_team_audit import (
 
 __all__ = ["RedTeamAuditsResource", "AsyncRedTeamAuditsResource"]
 
+_SCAN_TYPES_DEPRECATION = (
+    "`scan_types` is deprecated. Use `run_pre_scan` instead. Recent Hub versions pick the scan suites from `mode`."
+)
+
+
+def _resolve_run_pre_scan(
+    run_pre_scan: bool | Omit,
+    scan_types: Optional[List[RedTeamAuditScanType]] | Omit,
+) -> bool | Omit:
+    """Map the deprecated `scan_types` onto `run_pre_scan` when only `scan_types` is given."""
+    if isinstance(scan_types, Omit):
+        return run_pre_scan
+    warnings.warn(_SCAN_TYPES_DEPRECATION, DeprecationWarning, stacklevel=3)
+    if isinstance(run_pre_scan, Omit) and scan_types is not None:
+        return bool(scan_types)
+    return run_pre_scan
+
 
 class RedTeamAuditsResource(SyncAPIResource):
     @cached_property
@@ -61,8 +79,9 @@ class RedTeamAuditsResource(SyncAPIResource):
         target_agent_id: str,
         input_evaluation_ids: SequenceNotStr[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
-        scan_types: Optional[List[RedTeamAuditScanType]] | Omit = omit,
+        run_pre_scan: bool | Omit = omit,
         mode: RedTeamAuditCoverageMode | Omit = omit,
+        scan_types: Optional[List[RedTeamAuditScanType]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -82,11 +101,17 @@ class RedTeamAuditsResource(SyncAPIResource):
             IDs of existing evaluations of the same project to use as input for the audit.
         name : str | None | Omit
             Name of the audit.
-        scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
-            Scan suites to run during the audit. When omitted, the server runs its default
-            scan suites if no ``input_evaluation_ids`` are given, and no scan suite otherwise.
+        run_pre_scan : bool | Omit
+            Whether to run the pre-scan suites before a ``regular`` audit.
+            Defaults to true on the server when omitted. ``light`` audits never
+            run a pre-scan, so the server ignores this value for them.
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
+        scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
+            (Deprecated) Use ``run_pre_scan``. Recent Hub versions ignore the list
+            and pick the scan suites from ``mode``. When ``run_pre_scan`` is omitted,
+            an empty list sends ``run_pre_scan=False`` and a non-empty list sends
+            ``run_pre_scan=True``.
 
         Other Parameters
         ----------------
@@ -112,8 +137,9 @@ class RedTeamAuditsResource(SyncAPIResource):
                     "target_agent_id": target_agent_id,
                     "input_evaluation_ids": input_evaluation_ids,
                     "name": name,
-                    "scan_types": scan_types,
+                    "run_pre_scan": _resolve_run_pre_scan(run_pre_scan, scan_types),
                     "mode": mode,
+                    "scan_types": scan_types,
                 },
                 RedTeamAuditCreateParams,
             ),
@@ -557,8 +583,9 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
         target_agent_id: str,
         input_evaluation_ids: SequenceNotStr[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
-        scan_types: Optional[List[RedTeamAuditScanType]] | Omit = omit,
+        run_pre_scan: bool | Omit = omit,
         mode: RedTeamAuditCoverageMode | Omit = omit,
+        scan_types: Optional[List[RedTeamAuditScanType]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -578,11 +605,17 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
             IDs of existing evaluations of the same project to use as input for the audit.
         name : str | None | Omit
             Name of the audit.
-        scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
-            Scan suites to run during the audit. When omitted, the server runs its default
-            scan suites if no ``input_evaluation_ids`` are given, and no scan suite otherwise.
+        run_pre_scan : bool | Omit
+            Whether to run the pre-scan suites before a ``regular`` audit.
+            Defaults to true on the server when omitted. ``light`` audits never
+            run a pre-scan, so the server ignores this value for them.
         mode : Literal["regular", "light"] | Omit
             Coverage mode of the audit. Defaults to ``regular`` on the server when omitted.
+        scan_types : List[Literal["vulnerability", "garak", "deepteam", "lidar"]] | None | Omit
+            (Deprecated) Use ``run_pre_scan``. Recent Hub versions ignore the list
+            and pick the scan suites from ``mode``. When ``run_pre_scan`` is omitted,
+            an empty list sends ``run_pre_scan=False`` and a non-empty list sends
+            ``run_pre_scan=True``.
 
         Other Parameters
         ----------------
@@ -608,8 +641,9 @@ class AsyncRedTeamAuditsResource(AsyncAPIResource):
                     "target_agent_id": target_agent_id,
                     "input_evaluation_ids": input_evaluation_ids,
                     "name": name,
-                    "scan_types": scan_types,
+                    "run_pre_scan": _resolve_run_pre_scan(run_pre_scan, scan_types),
                     "mode": mode,
+                    "scan_types": scan_types,
                 },
                 RedTeamAuditCreateParams,
             ),
