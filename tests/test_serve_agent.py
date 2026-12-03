@@ -393,3 +393,19 @@ async def test_non_serializable_return_is_a_500(proxy: FakeProxy, client: AsyncH
     reply = await _reply_for(proxy, client, lambda inputs: object(), {"inputs": {}, "trace": TRACE})
 
     assert reply["status"] == 500
+
+
+class SubTrace(FakeTrace):
+    @property
+    def last_id(self) -> str:
+        return self.interactions[-1].metadata["id"]
+
+
+async def test_trace_annotated_with_a_subclass_receives_the_subclass(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    def handler(inputs: Any, trace: SubTrace) -> Any:
+        return {"seen": type(trace).__name__, "last": trace.last_id}
+
+    trace = {**TRACE, "interactions": [{"inputs": {}, "outputs": {}, "metadata": {"id": "9"}}]}
+    reply = await _reply_for(proxy, client, handler, {"inputs": {}, "trace": trace})
+
+    assert reply["body"]["outputs"] == {"seen": "SubTrace", "last": "9"}

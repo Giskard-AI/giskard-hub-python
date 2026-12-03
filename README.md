@@ -140,7 +140,8 @@ The handler works like a [Giskard](https://github.com/Giskard-AI/giskard-oss) ta
 thread) or async:
 
 - `handler(inputs)` for single-turn agents, or `handler(inputs, trace)`. Annotate `trace` with
-  `giskard.checks.Trace` to receive a `Trace` instead of a dict.
+  `giskard.checks.Trace`, or a subclass of it, to receive that type instead of a dict (it is built from
+  `interactions` and `annotations` only).
 - Return the outputs, or a `giskard.checks.Interaction` (or `(outputs, metadata)`) to attach
   `metadata`. It comes back in `trace["interactions"][-1]["metadata"]` on the next turn, which is how
   you keep a conversation or thread id. Websocket agents have no bindings, so the handler owns the
