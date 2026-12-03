@@ -105,6 +105,55 @@ completed = hub.helpers.wait_for_completion(evaluation)
 hub.helpers.print_metrics(completed)
 ```
 
+### Connect an agent with a websocket
+
+Create the agent with `connection_type="websocket"` and serve it from your own process. The SDK
+connects out to the Hub, so your agent needs no public URL and no inbound port (it works behind a
+firewall or on your laptop).
+
+```bash
+pip install "giskard-hub[websocket]"
+```
+
+```python
+from giskard_hub import HubClient
+
+hub = HubClient()
+
+agent = hub.agents.create(
+    name="My agent",
+    project_id="project-id",
+    supported_languages=["en"],
+    connection_type="websocket",
+)
+
+
+def handler(inputs, trace):
+    # `trace` holds the earlier turns (`trace["interactions"]`), empty on the first one.
+    return f"echo {inputs}"
+
+
+hub.helpers.serve_agent(agent.id, handler)  # blocks; Ctrl-C to stop
+```
+
+The handler works like a [Giskard](https://github.com/Giskard-AI/giskard-oss) target, sync (run in a
+thread) or async:
+
+- `handler(inputs)` for single-turn agents, or `handler(inputs, trace)`. Annotate `trace` with
+  `giskard.checks.Trace`, or a subclass of it, to receive that type instead of a dict (it is built from
+  `interactions` and `annotations` only).
+- Return the outputs, or a `giskard.checks.Interaction` (or `(outputs, metadata)`) to attach
+  `metadata`. It comes back in `trace["interactions"][-1]["metadata"]` on the next turn, which is how
+  you keep a conversation or thread id. Websocket agents have no bindings, so the handler owns the
+  history.
+- `inputs` and outputs can be any JSON-serializable value.
+
+`serve_agent` also takes a `{agent_id: handler}` mapping (one socket per agent) and
+`max_concurrency=`. With `AsyncHubClient`, use `await hub.helpers.serve_agent(...)`. Dropped
+connections are retried with backoff; an invalid key, missing permission or an agent already
+connected elsewhere raise `AgentProxyAuthenticationError`, `AgentProxyPermissionError` or
+`AgentProxyConflictError` (in `giskard_hub.lib.agent_proxy`).
+
 ## Async usage
 
 Simply import `AsyncHubClient` instead of `HubClient` and use `await` with each API call:

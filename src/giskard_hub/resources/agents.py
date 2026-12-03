@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Tuple, Iterable, Optional, cast
+from typing import Any, Dict, List, Tuple, Literal, Iterable, Optional, cast
 
 import httpx
 
@@ -72,7 +72,8 @@ class AgentsResource(SyncAPIResource):
         name: str,
         project_id: str,
         supported_languages: SequenceNotStr[str],
-        url: str,
+        url: Optional[str] | Omit = omit,
+        connection_type: Literal["http", "websocket"] | Omit = omit,
         headers: Dict[str, str] | Omit = omit,
         description: Optional[str] | Omit = omit,
         auto_bindings: Optional[Iterable[AutoBindingParam]] | Omit = omit,
@@ -97,6 +98,9 @@ class AgentsResource(SyncAPIResource):
             Supported languages for the agent.
         url : str
             URL endpoint of the agent.
+        connection_type : "http" | "websocket" | Omit
+            How the Hub reaches the agent. "websocket" agents have no `url` and dial in with
+            `hub.helpers.serve_agent`; default "http".
         headers : Dict[str, str] | Omit
             HTTP headers to include when calling the agent.
         description : str | None | Omit
@@ -142,6 +146,7 @@ class AgentsResource(SyncAPIResource):
                     "project_id": project_id,
                     "supported_languages": supported_languages,
                     "url": url,
+                    "connection_type": connection_type,
                     "description": description,
                     "auto_bindings": auto_bindings,
                     "input_schema": input_schema,
@@ -221,6 +226,7 @@ class AgentsResource(SyncAPIResource):
         name: Optional[str] | Omit = omit,
         supported_languages: Optional[SequenceNotStr[str]] | Omit = omit,
         url: Optional[str] | Omit = omit,
+        connection_type: Literal["http", "websocket"] | Omit = omit,
         auto_bindings: Optional[Iterable[AutoBindingParam]] | Omit = omit,
         input_schema: Optional[Dict[str, Any]] | Omit = omit,
         output_schema: Optional[Dict[str, Any]] | Omit = omit,
@@ -247,6 +253,9 @@ class AgentsResource(SyncAPIResource):
             Updated supported languages.
         url : str | None | Omit
             Updated URL endpoint of the agent.
+        connection_type : "http" | "websocket" | Omit
+            How the Hub reaches the agent. "websocket" agents have no `url` and dial in with
+            `hub.helpers.serve_agent`; default "http".
         auto_bindings : Iterable[AutoBindingParam] | None | Omit
             Updated automatic input/output bindings for the agent.
         input_schema : Dict[str, Any] | None | Omit
@@ -296,6 +305,7 @@ class AgentsResource(SyncAPIResource):
                     "name": name,
                     "supported_languages": supported_languages,
                     "url": url,
+                    "connection_type": connection_type,
                     "auto_bindings": auto_bindings,
                     "input_schema": input_schema,
                     "output_schema": output_schema,
@@ -680,7 +690,8 @@ class AsyncAgentsResource(AsyncAPIResource):
         name: str,
         project_id: str,
         supported_languages: SequenceNotStr[str],
-        url: str,
+        url: Optional[str] | Omit = omit,
+        connection_type: Literal["http", "websocket"] | Omit = omit,
         headers: Dict[str, str] | Omit = omit,
         description: Optional[str] | Omit = omit,
         auto_bindings: Optional[Iterable[AutoBindingParam]] | Omit = omit,
@@ -705,6 +716,9 @@ class AsyncAgentsResource(AsyncAPIResource):
             Supported languages for the agent.
         url : str
             URL endpoint of the agent.
+        connection_type : "http" | "websocket" | Omit
+            How the Hub reaches the agent. "websocket" agents have no `url` and dial in with
+            `hub.helpers.serve_agent`; default "http".
         headers : Dict[str, str] | Omit
             HTTP headers to include when calling the agent.
         description : str | None | Omit
@@ -750,6 +764,7 @@ class AsyncAgentsResource(AsyncAPIResource):
                     "project_id": project_id,
                     "supported_languages": supported_languages,
                     "url": url,
+                    "connection_type": connection_type,
                     "description": description,
                     "auto_bindings": auto_bindings,
                     "input_schema": input_schema,
@@ -829,6 +844,7 @@ class AsyncAgentsResource(AsyncAPIResource):
         name: Optional[str] | Omit = omit,
         supported_languages: Optional[SequenceNotStr[str]] | Omit = omit,
         url: Optional[str] | Omit = omit,
+        connection_type: Literal["http", "websocket"] | Omit = omit,
         auto_bindings: Optional[Iterable[AutoBindingParam]] | Omit = omit,
         input_schema: Optional[Dict[str, Any]] | Omit = omit,
         output_schema: Optional[Dict[str, Any]] | Omit = omit,
@@ -855,6 +871,9 @@ class AsyncAgentsResource(AsyncAPIResource):
             Updated supported languages.
         url : str | None | Omit
             Updated URL endpoint of the agent.
+        connection_type : "http" | "websocket" | Omit
+            How the Hub reaches the agent. "websocket" agents have no `url` and dial in with
+            `hub.helpers.serve_agent`; default "http".
         auto_bindings : Iterable[AutoBindingParam] | None | Omit
             Updated automatic input/output bindings for the agent.
         input_schema : Dict[str, Any] | None | Omit
@@ -904,6 +923,7 @@ class AsyncAgentsResource(AsyncAPIResource):
                     "name": name,
                     "supported_languages": supported_languages,
                     "url": url,
+                    "connection_type": connection_type,
                     "auto_bindings": auto_bindings,
                     "input_schema": input_schema,
                     "output_schema": output_schema,

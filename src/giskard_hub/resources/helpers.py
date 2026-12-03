@@ -9,9 +9,10 @@ import time
 import asyncio
 import inspect
 import warnings
-from typing import Callable, Optional, Awaitable, Collection, cast
+from typing import Mapping, Callable, Optional, Awaitable, Collection, cast
 from concurrent.futures import ThreadPoolExecutor
 
+from ..lib import agent_proxy
 from .._types import Omit, SequenceNotStr, omit
 from .._models import BaseModel
 from ._display import (
@@ -205,6 +206,42 @@ class HelpersResource(SyncAPIResource):
             )
 
         return self._evaluate_local(agent=agent, dataset_id=dataset_id, name=name, tags=tags)
+
+    def serve_agent(
+        self,
+        agent: str | Mapping[str, agent_proxy.AgentHandler],
+        handler: Optional[agent_proxy.AgentHandler] = None,
+        *,
+        max_concurrency: Optional[int] = None,
+    ) -> None:
+        """Serve websocket agents to the Hub from this process; blocks until Ctrl-C or a fatal error.
+
+        Create the agent with ``connection_type="websocket"``, then serve it. The SDK connects out to the
+        Hub, so the agent needs no public URL. Requires ``pip install "giskard-hub[websocket]"``.
+
+        Parameters
+        ----------
+        agent :
+            An agent id (with `handler`) or a ``{agent_id: handler}`` mapping. One socket per agent.
+        handler :
+            A Giskard-style target, sync (run in a thread) or async: ``handler(inputs)`` or
+            ``handler(inputs, trace)``. `trace` is the earlier turns (``{"interactions": [...], ...}``, empty on
+            the first turn); annotate it with a pydantic model such as ``giskard.checks.Trace`` to receive that
+            model. Return the outputs, a ``giskard.checks.Interaction`` or ``(outputs, metadata)``; `metadata` comes
+            back in ``trace["interactions"][-1]["metadata"]`` on the next turn. Inputs and outputs can be any
+            JSON-serializable value. The handler owns the history.
+        max_concurrency :
+            Maximum number of requests handled at once per agent (default: unlimited).
+
+        Raises
+        ------
+        AgentProxyAuthenticationError, AgentProxyPermissionError, AgentProxyConflictError
+            On 401/4401, 403/4403 and 409. Dropped connections are retried with backoff.
+        """
+        try:
+            asyncio.run(agent_proxy.serve(self._client.base_url, self._client.api_key, agent, handler, max_concurrency))
+        except KeyboardInterrupt:
+            pass
 
     def print_metrics(self, entity: PrintMetricsEntity) -> None:
         """Print metrics for an evaluation or scan result to the console.
@@ -452,6 +489,19 @@ class AsyncHelpersResource(AsyncAPIResource):
             )
 
         return await self._evaluate_local(agent=agent, dataset_id=dataset_id, name=name, tags=tags)
+
+    async def serve_agent(
+        self,
+        agent: str | Mapping[str, agent_proxy.AgentHandler],
+        handler: Optional[agent_proxy.AgentHandler] = None,
+        *,
+        max_concurrency: Optional[int] = None,
+    ) -> None:
+        """Serve websocket agents to the Hub; runs until cancelled or a fatal error.
+
+        Async counterpart of `HelpersResource.serve_agent` (same arguments and errors).
+        """
+        await agent_proxy.serve(self._client.base_url, self._client.api_key, agent, handler, max_concurrency)
 
     async def print_metrics(self, entity: PrintMetricsEntity) -> None:
         """Print metrics for an evaluation or scan result to the console (async).
