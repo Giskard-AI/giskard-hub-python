@@ -105,13 +105,14 @@ completed = hub.helpers.wait_for_completion(evaluation)
 hub.helpers.print_metrics(completed)
 ```
 
-### Connect an agent behind a firewall
+### Connect an agent with a websocket
 
-If the Hub cannot reach your agent over HTTP, create it with `connection_type="websocket"` and
-serve it from your own process: the SDK dials out to the Hub, so no inbound port is needed.
+Create the agent with `connection_type="websocket"` and serve it from your own process. The SDK
+connects out to the Hub, so your agent needs no public URL and no inbound port (it works behind a
+firewall or on your laptop).
 
 ```bash
-pip install "giskard-hub[agent-proxy]"
+pip install "giskard-hub[websocket]"
 ```
 
 ```python
@@ -120,33 +121,37 @@ from giskard_hub import HubClient
 hub = HubClient()
 
 agent = hub.agents.create(
-    name="My private agent",
+    name="My agent",
     project_id="project-id",
     supported_languages=["en"],
-    connection_type="websocket",  # no `url`
+    connection_type="websocket",
 )
 
 
-def handler(payload: dict) -> tuple[dict, dict]:
-    # `inputs` is the current turn. `trace` holds the earlier turns
-    # (`trace["interactions"]`, plus `trace["annotations"]`; each interaction has `inputs`, `outputs`, `metadata`) and is empty on the first
-    # one: the Hub applies no bindings to websocket agents, so the handler owns the history.
-    previous = payload["trace"]["interactions"]
-    thread_id = previous[-1]["metadata"]["thread_id"] if previous else "new-thread"
-    reply = my_agent(payload["inputs"], thread_id)
-    # Return the outputs, or `(outputs, metadata)` to get `metadata` back on the next turn.
-    return {"response": reply}, {"thread_id": thread_id}
+def handler(inputs, trace):
+    # `trace` holds the earlier turns (`trace["interactions"]`), empty on the first one.
+    return f"echo {inputs}"
 
 
 hub.helpers.serve_agent(agent.id, handler)  # blocks; Ctrl-C to stop
 ```
 
-Then, from another process, `hub.agents.test_connection(...)` or run an evaluation as usual.
-`serve_agent` also accepts a `{agent_id: handler}` mapping (one socket per agent) and
-`max_concurrency=`; handlers may be sync (run in a thread) or async. With `AsyncHubClient`,
-`await hub.helpers.serve_agent(...)`. Dropped connections are retried with backoff; invalid keys,
-missing permission or an agent already connected elsewhere raise `AgentProxyAuthenticationError`,
-`AgentProxyPermissionError` or `AgentProxyConflictError` (from `giskard_hub.lib.agent_proxy`).
+The handler works like a [Giskard](https://github.com/Giskard-AI/giskard-oss) target, sync (run in a
+thread) or async:
+
+- `handler(inputs)` for single-turn agents, or `handler(inputs, trace)`. Annotate `trace` with
+  `giskard.checks.Trace` to receive a `Trace` instead of a dict.
+- Return the outputs, or a `giskard.checks.Interaction` (or `(outputs, metadata)`) to attach
+  `metadata`. It comes back in `trace["interactions"][-1]["metadata"]` on the next turn, which is how
+  you keep a conversation or thread id. Websocket agents have no bindings, so the handler owns the
+  history.
+- `inputs` and outputs can be any JSON-serializable value.
+
+`serve_agent` also takes a `{agent_id: handler}` mapping (one socket per agent) and
+`max_concurrency=`. With `AsyncHubClient`, use `await hub.helpers.serve_agent(...)`. Dropped
+connections are retried with backoff; an invalid key, missing permission or an agent already
+connected elsewhere raise `AgentProxyAuthenticationError`, `AgentProxyPermissionError` or
+`AgentProxyConflictError` (in `giskard_hub.lib.agent_proxy`).
 
 ## Async usage
 

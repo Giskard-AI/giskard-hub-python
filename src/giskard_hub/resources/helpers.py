@@ -216,19 +216,20 @@ class HelpersResource(SyncAPIResource):
     ) -> None:
         """Serve websocket agents to the Hub from this process; blocks until Ctrl-C or a fatal error.
 
-        Use it for agents behind a firewall: create the agent with ``connection_type="websocket"``,
-        then serve it. Requires ``pip install "giskard-hub[agent-proxy]"``.
+        Create the agent with ``connection_type="websocket"``, then serve it. The SDK connects out to the
+        Hub, so the agent needs no public URL. Requires ``pip install "giskard-hub[websocket]"``.
 
         Parameters
         ----------
         agent :
             An agent id (with `handler`) or a ``{agent_id: handler}`` mapping. One socket per agent.
         handler :
-            Sync (run in a thread) or async callable receiving the Hub payload
-            ``{"inputs": {...}, "trace": {...}}``. ``trace`` holds the earlier turns
-            (``trace["interactions"]``, each with ``inputs``, ``outputs`` and ``metadata``) and is empty on
-            the first turn. Return the outputs object, or ``(outputs, metadata)`` to get ``metadata`` back in
-            ``trace["interactions"][-1]["metadata"]`` on the next turn. The handler owns the history.
+            A Giskard-style target, sync (run in a thread) or async: ``handler(inputs)`` or
+            ``handler(inputs, trace)``. `trace` is the earlier turns (``{"interactions": [...], ...}``, empty on
+            the first turn); annotate it with a pydantic model such as ``giskard.checks.Trace`` to receive that
+            model. Return the outputs, a ``giskard.checks.Interaction`` or ``(outputs, metadata)``; `metadata` comes
+            back in ``trace["interactions"][-1]["metadata"]`` on the next turn. Inputs and outputs can be any
+            JSON-serializable value. The handler owns the history.
         max_concurrency :
             Maximum number of requests handled at once per agent (default: unlimited).
 

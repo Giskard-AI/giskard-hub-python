@@ -44,7 +44,7 @@ Issues = "https://github.com/Giskard-AI/giskard-hub-python/issues"
 
 [project.optional-dependencies]
 aiohttp = ["aiohttp", "httpx_aiohttp>=0.1.9"]
-agent-proxy = ["websockets>=13"]
+websocket = ["websockets>=13"]
 dev = [
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",

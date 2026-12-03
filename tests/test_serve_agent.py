@@ -7,6 +7,7 @@ import asyncio
 from typing import Any, Dict, List, Optional
 
 import pytest
+from pydantic import BaseModel
 
 pytest.importorskip("websockets")
 
@@ -23,7 +24,7 @@ from giskard_hub.lib.agent_proxy import (  # noqa: E402
     AgentProxyAuthenticationError,
 )
 
-TRACE: Dict[str, Any] = {"interactions": [], "annotations": []}  # Trace constructor params, as the Hub sends them
+TRACE: Dict[str, Any] = {"interactions": [], "annotations": {}}  # Trace constructor params, as the Hub sends them
 
 
 class FakeProxy:
@@ -101,10 +102,10 @@ async def stop(task: "asyncio.Task[None]") -> None:
 async def test_connects_with_api_key_and_replies_with_outputs_and_metadata(
     proxy: FakeProxy, client: AsyncHubClient
 ) -> None:
-    seen: List[Dict[str, Any]] = []
+    seen: List[Any] = []
 
-    async def handler(payload: Dict[str, Any]) -> Any:
-        seen.append(payload)
+    async def handler(inputs: Dict[str, Any], trace: Dict[str, Any]) -> Any:
+        seen.append((inputs, trace))
         return {"response": "hi"}, {"thread_id": "t1"}
 
     task = start(client, "a1", handler)
@@ -115,7 +116,7 @@ async def test_connects_with_api_key_and_replies_with_outputs_and_metadata(
 
     assert proxy.paths == ["/_agent-proxy/connect/a1"]
     assert proxy.headers[0]["X-API-Key"] == "k-1"
-    assert seen == [body]  # handler sees the Hub payload untouched, incl. annotations
+    assert seen == [(body["inputs"], TRACE)]  # trace is passed as sent, incl. annotations
     assert reply == {
         "type": "response",
         "id": "r1",
@@ -131,9 +132,9 @@ async def test_plain_outputs_omit_metadata_and_sync_handler_runs_in_thread(
 
     threads: List[int] = []
 
-    def handler(payload: Dict[str, Any]) -> Any:
+    def handler(inputs: Dict[str, Any]) -> Any:  # single-turn: no trace parameter
         threads.append(threading.get_ident())
-        return {"response": payload["inputs"]["q"]}
+        return {"response": inputs["q"]}
 
     task = start(client, "a1", handler)
     await proxy.wait_connected()
@@ -145,8 +146,8 @@ async def test_plain_outputs_omit_metadata_and_sync_handler_runs_in_thread(
 
 
 async def test_second_turn_handler_reads_metadata_from_trace(proxy: FakeProxy, client: AsyncHubClient) -> None:
-    def handler(payload: Dict[str, Any]) -> Any:
-        interactions = payload["trace"]["interactions"]
+    def handler(inputs: Dict[str, Any], trace: Dict[str, Any]) -> Any:
+        interactions = trace["interactions"]
         thread = interactions[-1]["metadata"]["thread_id"] if interactions else "new"
         return {"thread": thread}
 
@@ -160,7 +161,7 @@ async def test_second_turn_handler_reads_metadata_from_trace(proxy: FakeProxy, c
 
 
 async def test_handler_exception_becomes_500(proxy: FakeProxy, client: AsyncHubClient) -> None:
-    async def handler(payload: Dict[str, Any]) -> Any:
+    async def handler(inputs: Dict[str, Any]) -> Any:
         raise ValueError("boom")
 
     task = start(client, "a1", handler)
@@ -173,9 +174,9 @@ async def test_handler_exception_becomes_500(proxy: FakeProxy, client: AsyncHubC
 
 
 async def test_concurrent_requests_are_correlated_by_id(proxy: FakeProxy, client: AsyncHubClient) -> None:
-    async def handler(payload: Dict[str, Any]) -> Any:
-        await asyncio.sleep(payload["inputs"]["delay"])
-        return {"n": payload["inputs"]["n"]}
+    async def handler(inputs: Dict[str, Any]) -> Any:
+        await asyncio.sleep(inputs["delay"])
+        return {"n": inputs["n"]}
 
     task = start(client, "a1", handler)
     await proxy.wait_connected()
@@ -198,7 +199,7 @@ async def test_concurrent_requests_are_correlated_by_id(proxy: FakeProxy, client
 async def test_max_concurrency_limits_in_flight_handlers(proxy: FakeProxy, client: AsyncHubClient) -> None:
     running = peak = 0
 
-    async def handler(payload: Dict[str, Any]) -> Any:
+    async def handler(inputs: Dict[str, Any]) -> Any:
         nonlocal running, peak
         running += 1
         peak = max(peak, running)
@@ -220,7 +221,7 @@ async def test_max_concurrency_limits_in_flight_handlers(proxy: FakeProxy, clien
 
 
 async def test_answers_json_ping_with_pong(proxy: FakeProxy, client: AsyncHubClient) -> None:
-    task = start(client, "a1", lambda p: {})
+    task = start(client, "a1", lambda i: {})
     await proxy.wait_connected()
     await proxy.sockets[0].send('{"type":"ping"}')
     for _ in range(200):
@@ -241,13 +242,13 @@ async def test_fatal_handshake_status_raises_without_retry(
 ) -> None:
     proxy.handshake_statuses = [status]
     with pytest.raises(exc):
-        await asyncio.wait_for(client.helpers.serve_agent("a1", lambda p: {}), 5)
+        await asyncio.wait_for(client.helpers.serve_agent("a1", lambda i: {}), 5)
     assert proxy.attempts == 1
 
 
 @pytest.mark.parametrize("code, exc", [(4401, AgentProxyAuthenticationError), (4403, AgentProxyPermissionError)])
 async def test_fatal_close_code_raises(proxy: FakeProxy, client: AsyncHubClient, code: int, exc: type) -> None:
-    task = start(client, "a1", lambda p: {})
+    task = start(client, "a1", lambda i: {})
     await proxy.wait_connected()
     await proxy.sockets[0].close(code)
     with pytest.raises(exc):
@@ -259,7 +260,7 @@ async def test_fatal_close_code_raises(proxy: FakeProxy, client: AsyncHubClient,
 async def test_retryable_failures_reconnect_with_backoff(proxy: FakeProxy, client: AsyncHubClient, how: str) -> None:
     if how == "502":
         proxy.handshake_statuses = [502, 502]
-    task = start(client, "a1", lambda p: {"ok": True})
+    task = start(client, "a1", lambda i: {"ok": True})
     await proxy.wait_connected()
     if how != "502":
         await proxy.sockets[0].close(int(how))
@@ -278,7 +279,7 @@ async def test_backoff_grows_and_is_capped() -> None:
 
 
 async def test_serves_several_agents_one_socket_each(proxy: FakeProxy, client: AsyncHubClient) -> None:
-    task = start(client, {"a1": lambda p: {"who": "a1"}, "a2": lambda p: {"who": "a2"}})
+    task = start(client, {"a1": lambda i: {"who": "a1"}, "a2": lambda i: {"who": "a2"}})
     await proxy.wait_connected(2)
     await stop(task)
 
@@ -289,11 +290,11 @@ async def test_argument_validation(client: AsyncHubClient) -> None:
     with pytest.raises(TypeError):
         await client.helpers.serve_agent("a1")
     with pytest.raises(TypeError):
-        await client.helpers.serve_agent({"a1": lambda p: {}}, lambda p: {})
+        await client.helpers.serve_agent({"a1": lambda i: {}}, lambda i: {})
     with pytest.raises(ValueError):
         await client.helpers.serve_agent({})
     with pytest.raises(ValueError):
-        await client.helpers.serve_agent("a1", lambda p: {}, max_concurrency=0)
+        await client.helpers.serve_agent("a1", lambda i: {}, max_concurrency=0)
 
 
 def test_sync_client_serve_agent_raises_on_fatal_status() -> None:
@@ -317,7 +318,7 @@ def test_sync_client_serve_agent_raises_on_fatal_status() -> None:
         assert ready.wait(5)
         hub = HubClient(api_key="k", base_url=f"http://127.0.0.1:{p.port}")
         with pytest.raises(AgentProxyPermissionError):
-            hub.helpers.serve_agent("a1", lambda payload: {})
+            hub.helpers.serve_agent("a1", lambda i: {})
     finally:
         stop_server.set()
         t.join(5)
@@ -334,9 +335,61 @@ def test_missing_extra_gives_clear_import_error(monkeypatch: pytest.MonkeyPatch)
         return real_import(name, *a, **k)
 
     monkeypatch.setattr(builtins, "__import__", fake_import)
-    with pytest.raises(ImportError, match=r"giskard-hub\[agent-proxy\]"):
+    with pytest.raises(ImportError, match=r"giskard-hub\[websocket\]"):
         agent_proxy._require_websockets()
 
 
 def test_error_hierarchy() -> None:
     assert issubclass(AgentProxyAuthenticationError, AgentProxyError)
+
+
+async def _reply_for(proxy: FakeProxy, client: AsyncHubClient, handler: Any, body: Dict[str, Any]) -> Dict[str, Any]:
+    task = start(client, "a1", handler)
+    await proxy.wait_connected()
+    reply = await proxy.request("r1", body)
+    await stop(task)
+    return reply
+
+
+async def test_inputs_and_outputs_are_passed_through_whatever_their_type(
+    proxy: FakeProxy, client: AsyncHubClient
+) -> None:
+    reply = await _reply_for(proxy, client, lambda inputs: f"echo {inputs}", {"inputs": "x", "trace": TRACE})
+
+    assert reply["body"] == {"outputs": "echo x"}
+
+
+class FakeInteraction(BaseModel):  # same shape as giskard.checks.Interaction
+    inputs: Any
+    outputs: Any
+    metadata: Dict[str, Any] = {}
+
+
+async def test_interaction_return_supplies_outputs_and_metadata(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    def handler(inputs: Any, trace: Any) -> Any:
+        return FakeInteraction(inputs=inputs, outputs="hello", metadata={"id": "42"})
+
+    reply = await _reply_for(proxy, client, handler, {"inputs": {"q": "x"}, "trace": TRACE})
+
+    assert reply["body"] == {"outputs": "hello", "metadata": {"id": "42"}}
+
+
+class FakeTrace(BaseModel):  # same constructor params as giskard.checks.Trace
+    interactions: List[FakeInteraction] = []
+    annotations: Dict[str, Any] = {}
+
+
+async def test_trace_annotated_with_a_model_is_validated_into_it(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    def handler(inputs: Any, trace: FakeTrace) -> Any:
+        return {"seen": type(trace).__name__, "last": trace.interactions[-1].metadata["id"]}
+
+    trace = {**TRACE, "interactions": [{"inputs": {}, "outputs": {}, "metadata": {"id": "7"}}]}
+    reply = await _reply_for(proxy, client, handler, {"inputs": {}, "trace": trace})
+
+    assert reply["body"]["outputs"] == {"seen": "FakeTrace", "last": "7"}
+
+
+async def test_non_serializable_return_is_a_500(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    reply = await _reply_for(proxy, client, lambda inputs: object(), {"inputs": {}, "trace": TRACE})
+
+    assert reply["status"] == 500

@@ -7,7 +7,7 @@ down that socket. Frames are JSON:
 * proxy -> agent: ``{"type": "request", "id", "body": {"inputs", "trace"}}`` and ``{"type": "ping"}``
 * agent -> proxy: ``{"type": "response", "id", "status", "body"}`` and ``{"type": "pong"}``
 
-Requires the optional ``websockets`` dependency: ``pip install "giskard-hub[agent-proxy]"``.
+Requires the optional ``websockets`` dependency: ``pip install "giskard-hub[websocket]"``.
 """
 
 from __future__ import annotations
@@ -17,10 +17,11 @@ import random
 import asyncio
 import inspect
 import logging
-from typing import Any, Union, Mapping, Callable, Optional, Awaitable
+from typing import Any, Union, Mapping, Callable, Optional, Awaitable, get_type_hints
 from urllib.parse import quote
 
 import httpx
+from pydantic import BaseModel
 
 from .._exceptions import HubClientError
 
@@ -34,9 +35,9 @@ __all__ = [
 
 log = logging.getLogger("giskard_hub.agent_proxy")
 
-# The handler receives the Hub payload `{"inputs": {...}, "trace": {...}}` and returns
-# `outputs` or `(outputs, metadata)`. Sync handlers run in a thread.
-AgentHandler = Callable[[dict[str, Any]], Union[Any, Awaitable[Any]]]
+# A giskard target: `(inputs)` or `(inputs, trace)`, returning the outputs, `(outputs, metadata)`
+# or an `Interaction`; inputs and outputs can be any JSON-serializable value. Sync handlers run in a thread.
+AgentHandler = Callable[..., Union[Any, Awaitable[Any]]]
 
 _BACKOFF_BASE = 1.0
 _BACKOFF_CAP = 30.0
@@ -64,7 +65,7 @@ def _require_websockets() -> Any:
         import websockets.asyncio.client as ws_client
     except ImportError as e:
         raise ImportError(
-            "serve_agent needs the `websockets` package. Install it with: pip install 'giskard-hub[agent-proxy]'"
+            "serve_agent needs the `websockets` package. Install it with: pip install 'giskard-hub[websocket]'"
         ) from e
     return ws_client
 
@@ -96,10 +97,43 @@ def _reply(req_id: str, status: int, body: Any) -> str:
     return json.dumps({"type": "response", "id": req_id, "status": status, "body": body})
 
 
-async def _call(handler: AgentHandler, payload: dict[str, Any]) -> Any:
+def _args(handler: AgentHandler, body: dict[str, Any]) -> list[Any]:
+    """Build the handler arguments: `(inputs)` or `(inputs, trace)`, like a giskard OSS target."""
+    inputs, trace = body["inputs"], body["trace"]
+    try:
+        params = [
+            p
+            for p in inspect.signature(handler).parameters.values()
+            if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.VAR_POSITIONAL)
+        ]
+        hints = get_type_hints(handler)
+    except (TypeError, ValueError, NameError):
+        params, hints = [], {}
+    if len(params) < 2 and not any(p.kind is p.VAR_POSITIONAL for p in params):
+        return [inputs] if params else [inputs, trace]
+    model = hints.get(params[1].name) if len(params) > 1 else None
+    if isinstance(model, type) and issubclass(model, BaseModel):
+        trace = model.model_validate(trace)
+    return [inputs, trace]
+
+
+def _reply_body(result: Any) -> dict[str, Any]:
+    """Turn a handler result into the wire body `{outputs, metadata?}`; outputs may be any JSON value."""
+    metadata = None
+    if isinstance(result, tuple) and len(result) == 2:
+        outputs, metadata = result
+    elif isinstance(result, BaseModel) and hasattr(result, "outputs") and hasattr(result, "metadata"):
+        outputs, metadata = result.outputs, result.metadata  # a giskard Interaction
+    else:
+        outputs = result
+    return {"outputs": outputs, **({"metadata": metadata} if metadata else {})}
+
+
+async def _call(handler: AgentHandler, body: dict[str, Any]) -> Any:
+    args = _args(handler, body)
     if inspect.iscoroutinefunction(handler):
-        return await handler(payload)
-    result = await asyncio.to_thread(handler, payload)
+        return await handler(*args)
+    result = await asyncio.to_thread(handler, *args)
     return await result if inspect.isawaitable(result) else result
 
 
@@ -113,12 +147,7 @@ async def _answer(
         else:
             async with sem:
                 result = await _call(handler, frame["body"])
-        # `(outputs, metadata)` is the only tuple shape; anything else is the outputs object.
-        outputs, metadata = result if isinstance(result, tuple) and len(result) == 2 else (result, None)
-        body: dict[str, Any] = {"outputs": outputs}
-        if metadata is not None:
-            body["metadata"] = metadata
-        message = _reply(req_id, 200, body)
+        message = _reply(req_id, 200, _reply_body(result))
     except Exception as e:  # noqa: BLE001 - any handler failure must reach the Hub as a 500
         log.exception("agent handler failed")
         message = _reply(req_id, 500, {"error": {"message": str(e) or type(e).__name__, "type": type(e).__name__}})
