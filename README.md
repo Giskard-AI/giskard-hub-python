@@ -129,7 +129,7 @@ agent = hub.agents.create(
 
 def handler(payload: dict) -> tuple[dict, dict]:
     # `inputs` is the current turn. `trace` holds the earlier turns
-    # (`trace["interactions"]`, each with `inputs`, `outputs`, `metadata`) and is empty on the first
+    # (`trace["interactions"]`, plus `trace["annotations"]`; each interaction has `inputs`, `outputs`, `metadata`) and is empty on the first
     # one: the Hub applies no bindings to websocket agents, so the handler owns the history.
     previous = payload["trace"]["interactions"]
     thread_id = previous[-1]["metadata"]["thread_id"] if previous else "new-thread"

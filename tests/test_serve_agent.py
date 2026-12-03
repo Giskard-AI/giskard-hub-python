@@ -290,6 +290,10 @@ async def test_argument_validation(client: AsyncHubClient) -> None:
         await client.helpers.serve_agent("a1")
     with pytest.raises(TypeError):
         await client.helpers.serve_agent({"a1": lambda p: {}}, lambda p: {})
+    with pytest.raises(ValueError):
+        await client.helpers.serve_agent({})
+    with pytest.raises(ValueError):
+        await client.helpers.serve_agent("a1", lambda p: {}, max_concurrency=0)
 
 
 def test_sync_client_serve_agent_raises_on_fatal_status() -> None:

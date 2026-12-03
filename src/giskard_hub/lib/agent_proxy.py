@@ -205,6 +205,10 @@ async def serve(
 ) -> None:
     """Serve one or several agents until cancelled or a fatal error occurs (one socket per agent)."""
     handlers = _normalize(agent, handler)
+    if not handlers:
+        raise ValueError("serve_agent needs at least one agent.")
+    if max_concurrency is not None and max_concurrency < 1:
+        raise ValueError("max_concurrency must be >= 1.")
     _require_websockets()
     tasks = [asyncio.create_task(_serve_one(base_url, api_key, a, h, max_concurrency)) for a, h in handlers.items()]
     try:
