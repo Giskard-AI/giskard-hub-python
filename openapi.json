@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Giskard Hub",
-    "version": "v3.2.0rc1-4-g39c62364"
+    "version": "v3.2.0rc1-18-g719ecb25"
   },
   "paths": {
     "/v2/agents": {
@@ -3169,6 +3169,7 @@
           "evaluations"
         ],
         "summary": "Compare Evaluations",
+        "description": "Compare evaluations side by side, with one row per scenario.\n\nLong text fields are previews of at most 500 characters. Use\n'retrieve_evaluation_result' to get one result in full.",
         "operationId": "compare_evaluations",
         "security": [
           {
@@ -4156,7 +4157,7 @@
           "evaluations"
         ],
         "summary": "Search Evaluation Results By Filters",
-        "description": "Search evaluation results with filtering, pagination and sorting.",
+        "description": "Search evaluation results with filtering, pagination and sorting.\n\nLong text fields are previews of at most 500 characters. Use\n'retrieve_evaluation_result' to get one result in full.",
         "operationId": "search_evaluation_results_by_filters",
         "security": [
           {
@@ -5051,7 +5052,7 @@
           "knowledge bases"
         ],
         "summary": "Search Knowledge Base Documents By Filters",
-        "description": "Search and paginate documents in a knowledge base using optional filters.",
+        "description": "Search and paginate documents in a knowledge base using optional filters.\n\nEach document has a `snippet` with only its first 500 characters. Use\n'retrieve_knowledge_base_document' to get the full content.",
         "operationId": "search_knowledge_base_documents_by_filters",
         "security": [
           {
@@ -8824,6 +8825,201 @@
             }
           }
         }
+      }
+    },
+    "/v2/usage/credits/rates": {
+      "get": {
+        "tags": [
+          "v2",
+          "usage"
+        ],
+        "summary": "Get Credit Rates",
+        "operationId": "get_credit_rates",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_dict_CreditOperation__float__"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v2/usage/credits/balance-history": {
+      "get": {
+        "tags": [
+          "v2",
+          "usage"
+        ],
+        "summary": "Get Credit Balance History",
+        "operationId": "get_credit_balance_history",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_list_CreditBalancePointAPIResource__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/usage/credits/ledger": {
+      "get": {
+        "tags": [
+          "v2",
+          "usage"
+        ],
+        "summary": "List Credit Ledger",
+        "operationId": "list_credit_ledger",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreditLedgerEntryType"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entry Types"
+            }
+          },
+          {
+            "name": "newest_first",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Newest First"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAPIResponse_CreditLedgerEntryAPIResource_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/usage/credits/ledger/export": {
+      "get": {
+        "tags": [
+          "v2",
+          "usage"
+        ],
+        "summary": "Export Credit Ledger",
+        "description": "Export the credit ledger as a JSON file (attachment), newest operations first.",
+        "operationId": "export_credit_ledger",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
       }
     },
     "/v2/users": {
@@ -16230,6 +16426,25 @@
         ],
         "title": "APIResponse[dict]"
       },
+      "APIResponse_dict_CreditOperation__float__": {
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/CreditOperation"
+            },
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[dict[CreditOperation, float]]"
+      },
       "APIResponse_list_AgentAPIResource__": {
         "properties": {
           "data": {
@@ -16277,6 +16492,22 @@
           "data"
         ],
         "title": "APIResponse[list[CheckResultAPIResource]]"
+      },
+      "APIResponse_list_CreditBalancePointAPIResource__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CreditBalancePointAPIResource"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[list[CreditBalancePointAPIResource]]"
       },
       "APIResponse_list_DatasetAPIResource__": {
         "properties": {
@@ -18903,6 +19134,25 @@
         ],
         "title": "CreateTaskAPIRequest"
       },
+      "CreditBalancePointAPIResource": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "balance": {
+            "type": "number",
+            "title": "Balance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "balance"
+        ],
+        "title": "CreditBalancePointAPIResource"
+      },
       "CreditEstimateAPIResource": {
         "properties": {
           "operation": {
@@ -18932,6 +19182,51 @@
         ],
         "title": "CreditEstimateAPIResource",
         "description": "A credit estimate, in Displayed credits."
+      },
+      "CreditLedgerEntryAPIResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "entry_type": {
+            "$ref": "#/components/schemas/CreditLedgerEntryType"
+          },
+          "operation": {
+            "type": "string",
+            "title": "Operation"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "entry_type",
+          "operation",
+          "amount",
+          "created_at"
+        ],
+        "title": "CreditLedgerEntryAPIResource"
+      },
+      "CreditLedgerEntryType": {
+        "type": "string",
+        "enum": [
+          "seed",
+          "top_up",
+          "debit",
+          "refund",
+          "correction"
+        ],
+        "title": "CreditLedgerEntryType"
       },
       "CreditOperation": {
         "type": "string",
@@ -19009,6 +19304,14 @@
             "type": "string",
             "title": "Name"
           },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
           "email": {
             "type": "string",
             "title": "Email"
@@ -19019,6 +19322,10 @@
             },
             "type": "array",
             "title": "Permissions"
+          },
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin"
           },
           "groups": {
             "items": {
@@ -19032,12 +19339,15 @@
         "required": [
           "id",
           "name",
+          "first_name",
+          "last_name",
           "email",
           "permissions",
+          "is_admin",
           "groups"
         ],
         "title": "CurrentUserAPIResource",
-        "description": "Current authenticated user resolved from a JWT token.\n\nJWT access tokens carry merged effective permissions only (direct + group),\nso `direct_permissions` and `group_permissions` are intentionally omitted\nrather than fabricated from effective claims."
+        "description": "Current authenticated user resolved from a JWT token.\n\nJWT access tokens carry merged effective permissions only (direct + group),\nso `direct_permissions` and `group_permissions` are intentionally omitted\nrather than fabricated from effective claims.\n\n`is_admin` mirrors `UserDetail.is_admin`."
       },
       "DatasetAPIReference": {
         "properties": {
@@ -21698,6 +22008,41 @@
           "metadata"
         ],
         "title": "PaginatedAPIResponse[ComparisonRowAPIResource]"
+      },
+      "PaginatedAPIResponse_CreditLedgerEntryAPIResource_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CreditLedgerEntryAPIResource"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "included": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "propertyNames": {
+                  "format": "uuid"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/PaginatedMetadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "metadata"
+        ],
+        "title": "PaginatedAPIResponse[CreditLedgerEntryAPIResource]"
       },
       "PaginatedAPIResponse_KnowledgeBaseDocumentRowAPIResource_": {
         "properties": {
@@ -26274,23 +26619,7 @@
       },
       "backend__http__responses__base__Included_list__2": {
         "properties": {
-          "agent": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/APIResponse_AgentAPIResource_"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "title": "Included_list"
-      },
-      "backend__http__responses__base__Included_list__3": {
-        "properties": {
-          "evaluations": {
+          "latest_runs": {
             "anyOf": [
               {
                 "items": {
@@ -26302,13 +26631,13 @@
                 "type": "null"
               }
             ],
-            "title": "Evaluations"
+            "title": "Latest Runs"
           }
         },
         "type": "object",
         "title": "Included_list"
       },
-      "backend__http__responses__base__Included_list__4": {
+      "backend__http__responses__base__Included_list__3": {
         "properties": {
           "agent": {
             "anyOf": [
@@ -26334,9 +26663,9 @@
         "type": "object",
         "title": "Included_list"
       },
-      "backend__http__responses__base__Included_list__5": {
+      "backend__http__responses__base__Included_list__4": {
         "properties": {
-          "latest_runs": {
+          "evaluations": {
             "anyOf": [
               {
                 "items": {
@@ -26348,7 +26677,23 @@
                 "type": "null"
               }
             ],
-            "title": "Latest Runs"
+            "title": "Evaluations"
+          }
+        },
+        "type": "object",
+        "title": "Included_list"
+      },
+      "backend__http__responses__base__Included_list__5": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/APIResponse_AgentAPIResource_"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
