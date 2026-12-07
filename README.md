@@ -107,9 +107,9 @@ hub.helpers.print_metrics(completed)
 
 ### Connect an agent with a websocket
 
-Create the agent with `connection_type="websocket"` and serve it from your own process. The SDK
-connects out to the Hub, so your agent needs no public URL and no inbound port (it works behind a
-firewall or on your laptop).
+If your agent can't expose a public URL, create it with `connection_type="websocket"` and serve it from
+your own process. The SDK opens the connection to the Hub, so there is no inbound port to open. It works
+behind a firewall or on a laptop.
 
 ```bash
 pip install "giskard-hub[websocket]"
@@ -129,38 +129,42 @@ agent = hub.agents.create(
 
 
 def handler(inputs, trace):
-    # `trace` holds the earlier turns (`trace["interactions"]`), empty on the first one.
+    # `trace["interactions"]` holds the earlier turns. It is empty on the first one.
     return f"echo {inputs}"
 
 
-hub.helpers.serve_agent(agent.id, handler)  # blocks; Ctrl-C to stop
+hub.helpers.serve_agent(agent.id, handler)  # blocks until you press Ctrl-C
 ```
 
-The handler works like a [Giskard](https://github.com/Giskard-AI/giskard-oss) target, sync (run in a
-thread) or async:
+The handler is a [Giskard](https://github.com/Giskard-AI/giskard-oss) target. It can be sync (it runs in a
+thread) or async.
 
-- Parameters are injected by name, as in a Giskard target: `handler(inputs)`, `handler(inputs, trace)`, `handler(trace)`
-  or keyword-only. Any other required parameter is an error. Annotate `trace` with
-  `giskard.checks.Trace`, or a subclass of it, to receive that type instead of a dict (it is built from
-  `interactions` and `annotations` only). Without the annotation `trace` is a plain dict, so a target
-  written for giskard-checks that uses `trace.interactions` needs `trace: Trace` to run unchanged.
-- Return the outputs (a tuple is the answer, as in a Giskard target), or a `giskard.checks.Interaction` to attach
-  `metadata`. It comes back in `trace["interactions"][-1]["metadata"]` on the next turn, which is how
-  you keep a conversation or thread id. Websocket agents have no bindings, so the handler owns the
-  history.
-- `inputs` and outputs can be any JSON-serializable value.
+- **Arguments.** `inputs` and `trace` are passed by parameter name, so `handler(inputs)`,
+  `handler(trace)` and keyword-only parameters all work. Any other required parameter is an error.
+- **`trace` type.** By default `trace` is a plain dict. Annotate it with `giskard.checks.Trace` (or a
+  subclass) to get that type instead. If you reuse a giskard-checks target that reads `trace.interactions`,
+  add the annotation.
+- **Return value.** Return the outputs, which can be any JSON value. A tuple counts as the outputs, as in a
+  Giskard target. To attach `metadata`, return a `giskard.checks.Interaction`. The metadata comes back in
+  `trace["interactions"][-1]["metadata"]` on the next turn, which is where you can keep a conversation id.
+- **History.** Websocket agents have no bindings, so your handler keeps its own history.
 
-`serve_agent` also takes a `{agent_id: handler}` mapping (one socket per agent) and
-`max_concurrency=`. Sync handlers share Python's default thread pool (a few dozen threads), so use an
-async handler for many slow concurrent requests. With `AsyncHubClient`, use
-`await hub.helpers.serve_agent(...)`; in a notebook the sync version cannot run (there is already an
-event loop), so use the async one there. Dropped connections are retried with backoff; an invalid key,
-missing permission, an agent already connected elsewhere or an unknown agent id raise
-`AgentProxyAuthenticationError`, `AgentProxyPermissionError`, `AgentProxyConflictError` or
-`AgentProxyError` (in `giskard_hub.lib.agent_proxy`).
+`serve_agent` also takes a `{agent_id: handler}` mapping (one socket per agent) and a `max_concurrency`
+argument. Sync handlers share Python's default thread pool, which has a few dozen threads, so prefer an
+async handler if many slow requests can overlap. With `AsyncHubClient`, use
+`await hub.helpers.serve_agent(...)`. Use the async version in a notebook too, because the sync one can't
+run inside an existing event loop.
 
-The websocket does not use the client's `http_client` settings (proxy, custom CA, `Host` override). Set
-`HTTPS_PROXY` / `SSL_CERT_FILE` in the environment instead.
+If the connection drops, the SDK retries with a growing delay. These errors stop it instead (all in
+`giskard_hub.lib.agent_proxy`):
+
+- `AgentProxyAuthenticationError`: the API key is invalid.
+- `AgentProxyPermissionError`: the key can't serve this agent, or the agent isn't a websocket agent.
+- `AgentProxyConflictError`: the agent is already connected somewhere else.
+- `AgentProxyError`: any other refused connection, such as an unknown agent id.
+
+The websocket ignores the client's `http_client` settings (proxy, custom CA, `Host` override). Set
+`HTTPS_PROXY` or `SSL_CERT_FILE` in the environment instead.
 
 ## Async usage
 

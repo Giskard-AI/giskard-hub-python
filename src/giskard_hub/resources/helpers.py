@@ -214,30 +214,32 @@ class HelpersResource(SyncAPIResource):
         *,
         max_concurrency: Optional[int] = None,
     ) -> None:
-        """Serve websocket agents to the Hub from this process; blocks until Ctrl-C or a fatal error.
+        """Serve websocket agents to the Hub from this process. Blocks until Ctrl-C or a fatal error.
 
-        Create the agent with ``connection_type="websocket"``, then serve it. The SDK connects out to the
-        Hub, so the agent needs no public URL. Requires ``pip install "giskard-hub[websocket]"``.
+        Create the agent with ``connection_type="websocket"`` first. The SDK opens the connection to the Hub,
+        so the agent needs no public URL. Requires ``pip install "giskard-hub[websocket]"``.
 
         Parameters
         ----------
         agent :
-            An agent id (with `handler`) or a ``{agent_id: handler}`` mapping. One socket per agent.
+            An agent id (together with `handler`), or a ``{agent_id: handler}`` mapping. Each agent gets its
+            own socket.
         handler :
-            A Giskard-style target, sync (run in a thread) or async: ``handler(inputs)`` or
-            ``handler(inputs, trace)``. `trace` is the earlier turns (``{"interactions": [...], ...}``, empty on
-            the first turn); annotate it with a pydantic model such as ``giskard.checks.Trace`` to receive that
-            model. Return the outputs, or a ``giskard.checks.Interaction``; `metadata` comes
-            back in ``trace["interactions"][-1]["metadata"]`` on the next turn. Inputs and outputs can be any
-            JSON-serializable value. The handler owns the history.
+            A Giskard target, sync (run in a thread) or async. ``inputs`` and ``trace`` are passed by
+            parameter name. `trace` holds the earlier turns as a dict (``{"interactions": [...], ...}``, empty
+            on the first turn); annotate it with ``giskard.checks.Trace`` to get that type instead. Return the
+            outputs (any JSON value), or a ``giskard.checks.Interaction`` to attach `metadata`, which comes
+            back in ``trace["interactions"][-1]["metadata"]`` on the next turn. The handler keeps its own
+            history.
         max_concurrency :
-            Maximum number of requests handled at once per agent (default: no limit of its own; sync handlers
-            still share the default thread pool, a few dozen threads).
+            Most requests handled at once per agent. Unlimited by default, but sync handlers still share the
+            default thread pool (a few dozen threads).
 
         Raises
         ------
         AgentProxyAuthenticationError, AgentProxyPermissionError, AgentProxyConflictError, AgentProxyError
-            On 401/4401, 403/4403, 409 and other 4xx handshake statuses (except 408/429). Dropped connections are retried with backoff.
+            For an invalid key, a missing permission, an agent already connected elsewhere, or any other
+            refused handshake (4xx except 408 and 429). Dropped connections are retried with backoff.
         """
         try:
             asyncio.run(
@@ -507,9 +509,9 @@ class AsyncHelpersResource(AsyncAPIResource):
         *,
         max_concurrency: Optional[int] = None,
     ) -> None:
-        """Serve websocket agents to the Hub; runs until cancelled or a fatal error.
+        """Serve websocket agents to the Hub. Runs until cancelled or a fatal error.
 
-        Async counterpart of `HelpersResource.serve_agent` (same arguments and errors).
+        Async version of `HelpersResource.serve_agent`, with the same arguments and errors.
         """
         await agent_proxy.serve(
             self._client.base_url,

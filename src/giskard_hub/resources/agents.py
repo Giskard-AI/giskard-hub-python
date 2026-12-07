@@ -96,11 +96,11 @@ class AgentsResource(SyncAPIResource):
             Project ID to create the agent in.
         supported_languages : SequenceNotStr[str]
             Supported languages for the agent.
-        url : str
-            URL endpoint of the agent.
+        url : str | None | Omit
+            URL endpoint of the agent. Required for "http" agents, not allowed for "websocket" ones.
         connection_type : "http" | "websocket" | Omit
-            How the Hub reaches the agent. "websocket" agents have no `url` and dial in with
-            `hub.helpers.serve_agent`; default "http".
+            How the Hub reaches the agent. A "websocket" agent has no `url`: it connects to the Hub through
+            `hub.helpers.serve_agent`. Defaults to "http".
         headers : Dict[str, str] | Omit
             HTTP headers to include when calling the agent.
         description : str | None | Omit
@@ -254,8 +254,8 @@ class AgentsResource(SyncAPIResource):
         url : str | None | Omit
             Updated URL endpoint of the agent.
         connection_type : "http" | "websocket" | Omit
-            How the Hub reaches the agent. "websocket" agents have no `url` and dial in with
-            `hub.helpers.serve_agent`; default "http".
+            How the Hub reaches the agent. A "websocket" agent has no `url`: it connects to the Hub through
+            `hub.helpers.serve_agent`. Defaults to "http".
         auto_bindings : Iterable[AutoBindingParam] | None | Omit
             Updated automatic input/output bindings for the agent.
         input_schema : Dict[str, Any] | None | Omit
@@ -714,11 +714,11 @@ class AsyncAgentsResource(AsyncAPIResource):
             Project ID to create the agent in.
         supported_languages : SequenceNotStr[str]
             Supported languages for the agent.
-        url : str
-            URL endpoint of the agent.
+        url : str | None | Omit
+            URL endpoint of the agent. Required for "http" agents, not allowed for "websocket" ones.
         connection_type : "http" | "websocket" | Omit
-            How the Hub reaches the agent. "websocket" agents have no `url` and dial in with
-            `hub.helpers.serve_agent`; default "http".
+            How the Hub reaches the agent. A "websocket" agent has no `url`: it connects to the Hub through
+            `hub.helpers.serve_agent`. Defaults to "http".
         headers : Dict[str, str] | Omit
             HTTP headers to include when calling the agent.
         description : str | None | Omit
@@ -872,8 +872,8 @@ class AsyncAgentsResource(AsyncAPIResource):
         url : str | None | Omit
             Updated URL endpoint of the agent.
         connection_type : "http" | "websocket" | Omit
-            How the Hub reaches the agent. "websocket" agents have no `url` and dial in with
-            `hub.helpers.serve_agent`; default "http".
+            How the Hub reaches the agent. A "websocket" agent has no `url`: it connects to the Hub through
+            `hub.helpers.serve_agent`. Defaults to "http".
         auto_bindings : Iterable[AutoBindingParam] | None | Omit
             Updated automatic input/output bindings for the agent.
         input_schema : Dict[str, Any] | None | Omit
