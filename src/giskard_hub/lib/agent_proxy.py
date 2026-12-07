@@ -36,7 +36,7 @@ __all__ = [
 
 log = logging.getLogger("giskard_hub.agent_proxy")
 
-# A giskard target: `(inputs)` or `(inputs, trace)`, returning the outputs, `(outputs, metadata)`
+# A giskard target taking `inputs` and/or `trace` (injected by name), returning the outputs, `(outputs, metadata)`
 # or an `Interaction`; inputs and outputs can be any JSON-serializable value. Sync handlers run in a thread.
 AgentHandler = Callable[..., Union[Any, Awaitable[Any]]]
 
@@ -99,24 +99,30 @@ def _reply(req_id: str, status: int, body: Any) -> str:
     return json.dumps({"type": "response", "id": req_id, "status": status, "body": body})
 
 
-def _args(handler: AgentHandler, body: dict[str, Any]) -> list[Any]:
-    """Build the handler arguments: `(inputs)` or `(inputs, trace)`, like a giskard OSS target."""
-    inputs, trace = body["inputs"], body["trace"]
+def _args(handler: AgentHandler, body: dict[str, Any]) -> tuple[list[Any], dict[str, Any]]:
+    """Inject `inputs` and `trace` by parameter name, like a giskard-checks target."""
+    values = {"inputs": body["inputs"], "trace": body["trace"]}
     try:
-        params = [
-            p
-            for p in inspect.signature(handler).parameters.values()
-            if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.VAR_POSITIONAL)
-        ]
+        params = inspect.signature(handler).parameters.values()
         hints = get_type_hints(handler)
     except (TypeError, ValueError, NameError):
-        params, hints = [], {}
-    if len(params) < 2 and not any(p.kind is p.VAR_POSITIONAL for p in params):
-        return [inputs]
-    model = hints.get(params[1].name) if len(params) > 1 else None
+        return [values["inputs"]], {}  # unreadable signature: inputs only
+    model = hints.get("trace")
     if isinstance(model, type) and issubclass(model, BaseModel):
-        trace = model.model_validate(trace)
-    return [inputs, trace]
+        values["trace"] = model.model_validate(values["trace"])
+    args: list[Any] = []
+    kwargs: dict[str, Any] = {}
+    for p in params:
+        if p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD):
+            continue
+        if p.name in values:
+            if p.kind is p.POSITIONAL_ONLY:
+                args.append(values[p.name])
+            else:
+                kwargs[p.name] = values[p.name]
+        elif p.default is p.empty:
+            raise TypeError(f"Handler parameter '{p.name}' is required but only `inputs` and `trace` are provided.")
+    return args, kwargs
 
 
 def _reply_body(result: Any) -> dict[str, Any]:
@@ -132,10 +138,10 @@ def _reply_body(result: Any) -> dict[str, Any]:
 
 
 async def _call(handler: AgentHandler, body: dict[str, Any]) -> Any:
-    args = _args(handler, body)
+    args, kwargs = _args(handler, body)
     if inspect.iscoroutinefunction(handler):
-        return await handler(*args)
-    result = await asyncio.to_thread(handler, *args)
+        return await handler(*args, **kwargs)
+    result = await asyncio.to_thread(handler, *args, **kwargs)
     return await result if inspect.isawaitable(result) else result
 
 

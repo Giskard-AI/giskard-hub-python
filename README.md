@@ -139,7 +139,8 @@ hub.helpers.serve_agent(agent.id, handler)  # blocks; Ctrl-C to stop
 The handler works like a [Giskard](https://github.com/Giskard-AI/giskard-oss) target, sync (run in a
 thread) or async:
 
-- `handler(inputs)` for single-turn agents, or `handler(inputs, trace)`. Annotate `trace` with
+- Parameters are injected by name, as in a Giskard target: `handler(inputs)`, `handler(inputs, trace)`, `handler(trace)`
+  or keyword-only. Any other required parameter is an error. Annotate `trace` with
   `giskard.checks.Trace`, or a subclass of it, to receive that type instead of a dict (it is built from
   `interactions` and `annotations` only).
 - Return the outputs, or a `giskard.checks.Interaction` (or `(outputs, metadata)`) to attach

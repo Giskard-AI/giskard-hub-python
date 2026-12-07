@@ -225,7 +225,7 @@ async def test_max_concurrency_limits_in_flight_handlers(proxy: FakeProxy, clien
 
 
 async def test_answers_json_ping_with_pong(proxy: FakeProxy, client: AsyncHubClient) -> None:
-    task = start(client, "a1", lambda i: {})
+    task = start(client, "a1", lambda inputs: {})
     await proxy.wait_connected()
     await proxy.sockets[0].send('{"type":"ping"}')
     for _ in range(200):
@@ -246,7 +246,7 @@ async def test_fatal_handshake_status_raises_without_retry(
 ) -> None:
     proxy.handshake_statuses = [status]
     with pytest.raises(exc):
-        await asyncio.wait_for(client.helpers.serve_agent("a1", lambda i: {}), 5)
+        await asyncio.wait_for(client.helpers.serve_agent("a1", lambda inputs: {}), 5)
     assert proxy.attempts == 1
 
 
@@ -256,7 +256,7 @@ async def test_other_client_error_handshake_raises_without_retry(
 ) -> None:
     proxy.handshake_statuses = [status]
     with pytest.raises(AgentProxyError, match=str(status)):
-        await asyncio.wait_for(client.helpers.serve_agent("a1", lambda i: {}), 5)
+        await asyncio.wait_for(client.helpers.serve_agent("a1", lambda inputs: {}), 5)
     assert proxy.attempts == 1
 
 
@@ -265,7 +265,7 @@ async def test_transient_client_error_handshake_is_retried(
     proxy: FakeProxy, client: AsyncHubClient, status: int
 ) -> None:
     proxy.handshake_statuses = [status]
-    task = start(client, "a1", lambda i: {"ok": True})
+    task = start(client, "a1", lambda inputs: {"ok": True})
     await proxy.wait_connected()
     await stop(task)
 
@@ -274,7 +274,7 @@ async def test_transient_client_error_handshake_is_retried(
 
 @pytest.mark.parametrize("code, exc", [(4401, AgentProxyAuthenticationError), (4403, AgentProxyPermissionError)])
 async def test_fatal_close_code_raises(proxy: FakeProxy, client: AsyncHubClient, code: int, exc: type) -> None:
-    task = start(client, "a1", lambda i: {})
+    task = start(client, "a1", lambda inputs: {})
     await proxy.wait_connected()
     await proxy.sockets[0].close(code)
     with pytest.raises(exc):
@@ -286,7 +286,7 @@ async def test_fatal_close_code_raises(proxy: FakeProxy, client: AsyncHubClient,
 async def test_retryable_failures_reconnect_with_backoff(proxy: FakeProxy, client: AsyncHubClient, how: str) -> None:
     if how == "502":
         proxy.handshake_statuses = [502, 502]
-    task = start(client, "a1", lambda i: {"ok": True})
+    task = start(client, "a1", lambda inputs: {"ok": True})
     await proxy.wait_connected()
     if how != "502":
         await proxy.sockets[0].close(int(how))
@@ -305,7 +305,7 @@ async def test_backoff_grows_and_is_capped() -> None:
 
 
 async def test_serves_several_agents_one_socket_each(proxy: FakeProxy, client: AsyncHubClient) -> None:
-    task = start(client, {"a1": lambda i: {"who": "a1"}, "a2": lambda i: {"who": "a2"}})
+    task = start(client, {"a1": lambda inputs: {"who": "a1"}, "a2": lambda inputs: {"who": "a2"}})
     await proxy.wait_connected(2)
     await stop(task)
 
@@ -316,11 +316,11 @@ async def test_argument_validation(client: AsyncHubClient) -> None:
     with pytest.raises(TypeError):
         await client.helpers.serve_agent("a1")
     with pytest.raises(TypeError):
-        await client.helpers.serve_agent({"a1": lambda i: {}}, lambda i: {})
+        await client.helpers.serve_agent({"a1": lambda inputs: {}}, lambda inputs: {})
     with pytest.raises(ValueError):
         await client.helpers.serve_agent({})
     with pytest.raises(ValueError):
-        await client.helpers.serve_agent("a1", lambda i: {}, max_concurrency=0)
+        await client.helpers.serve_agent("a1", lambda inputs: {}, max_concurrency=0)
 
 
 def test_sync_client_serve_agent_raises_on_fatal_status() -> None:
@@ -344,7 +344,7 @@ def test_sync_client_serve_agent_raises_on_fatal_status() -> None:
         assert ready.wait(5)
         hub = HubClient(api_key="k", base_url=f"http://127.0.0.1:{p.port}")
         with pytest.raises(AgentProxyPermissionError):
-            hub.helpers.serve_agent("a1", lambda i: {})
+            hub.helpers.serve_agent("a1", lambda inputs: {})
     finally:
         stop_server.set()
         t.join(5)
@@ -455,7 +455,7 @@ async def test_backoff_keeps_growing_when_sessions_end_immediately(
     monkeypatch.setattr(agent_proxy, "_BACKOFF_BASE", 0.2)
     monkeypatch.setattr(agent_proxy.random, "uniform", lambda a, b: b)  # no jitter: delays 0.2, 0.4, 0.8...
     proxy.close_on_connect = True
-    task = start(client, "a1", lambda i: {})
+    task = start(client, "a1", lambda inputs: {})
     await asyncio.sleep(1.0)
     await stop(task)
 
@@ -478,3 +478,51 @@ async def test_handler_with_unreadable_signature_gets_inputs_only(proxy: FakePro
 
     assert reply["status"] == 200
     assert reply["body"]["outputs"] == {"echo": "x"}
+
+
+# Handler arguments are injected by name (`inputs`, `trace`), exactly like a giskard-checks target.
+_BODY: Dict[str, Any] = {"inputs": {"q": "x"}, "trace": TRACE}
+
+
+async def test_trace_only_handler_receives_the_trace(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    reply = await _reply_for(proxy, client, lambda trace: {"got": trace["interactions"]}, _BODY)
+
+    assert reply["body"] == {"outputs": {"got": []}}
+
+
+async def test_parameters_are_injected_by_name_not_position(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    def handler(trace: Any, inputs: Any) -> Any:
+        return {"inputs": inputs, "trace": trace["interactions"]}
+
+    reply = await _reply_for(proxy, client, handler, _BODY)
+
+    assert reply["body"] == {"outputs": {"inputs": {"q": "x"}, "trace": []}}
+
+
+async def test_keyword_only_trace_is_injected(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    def handler(inputs: Any, *, trace: Any) -> Any:
+        return {"trace": trace["interactions"]}
+
+    reply = await _reply_for(proxy, client, handler, _BODY)
+
+    assert reply["body"] == {"outputs": {"trace": []}}
+
+
+async def test_parameter_with_a_default_keeps_its_default(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    reply = await _reply_for(proxy, client, lambda inputs, temperature=0.7: {"t": temperature}, _BODY)
+
+    assert reply["body"] == {"outputs": {"t": 0.7}}
+
+
+async def test_handler_without_parameters_is_called_with_nothing(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    reply = await _reply_for(proxy, client, lambda: {"ok": True}, _BODY)
+
+    assert reply["body"] == {"outputs": {"ok": True}}
+
+
+async def test_unknown_required_parameter_is_a_clear_500(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    reply = await _reply_for(proxy, client, lambda message: "x", _BODY)
+
+    assert reply["status"] == 500
+    assert reply["body"]["error"]["type"] == "TypeError"
+    assert "message" in reply["body"]["error"]["message"]
