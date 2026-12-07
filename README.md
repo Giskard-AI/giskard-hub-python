@@ -149,10 +149,16 @@ thread) or async:
 - `inputs` and outputs can be any JSON-serializable value.
 
 `serve_agent` also takes a `{agent_id: handler}` mapping (one socket per agent) and
-`max_concurrency=`. With `AsyncHubClient`, use `await hub.helpers.serve_agent(...)`. Dropped
-connections are retried with backoff; an invalid key, missing permission or an agent already
-connected elsewhere raise `AgentProxyAuthenticationError`, `AgentProxyPermissionError` or
-`AgentProxyConflictError` (in `giskard_hub.lib.agent_proxy`).
+`max_concurrency=`. Sync handlers share Python's default thread pool (a few dozen threads), so use an
+async handler for many slow concurrent requests. With `AsyncHubClient`, use
+`await hub.helpers.serve_agent(...)`; in a notebook the sync version cannot run (there is already an
+event loop), so use the async one there. Dropped connections are retried with backoff; an invalid key,
+missing permission, an agent already connected elsewhere or an unknown agent id raise
+`AgentProxyAuthenticationError`, `AgentProxyPermissionError`, `AgentProxyConflictError` or
+`AgentProxyError` (in `giskard_hub.lib.agent_proxy`).
+
+The websocket does not use the client's `http_client` settings (proxy, custom CA, `Host` override). Set
+`HTTPS_PROXY` / `SSL_CERT_FILE` in the environment instead.
 
 ## Async usage
 

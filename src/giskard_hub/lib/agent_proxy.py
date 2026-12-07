@@ -13,6 +13,7 @@ Requires the optional ``websockets`` dependency: ``pip install "giskard-hub[webs
 from __future__ import annotations
 
 import json
+import time
 import random
 import asyncio
 import inspect
@@ -42,6 +43,7 @@ AgentHandler = Callable[..., Union[Any, Awaitable[Any]]]
 _BACKOFF_BASE = 1.0
 _BACKOFF_CAP = 30.0
 _FATAL_CLOSE = {4401, 4403}
+_STABLE_AFTER = 10.0  # a session shorter than this does not reset the backoff (the proxy may be flapping)
 
 
 class AgentProxyError(HubClientError):
@@ -110,7 +112,7 @@ def _args(handler: AgentHandler, body: dict[str, Any]) -> list[Any]:
     except (TypeError, ValueError, NameError):
         params, hints = [], {}
     if len(params) < 2 and not any(p.kind is p.VAR_POSITIONAL for p in params):
-        return [inputs] if params else [inputs, trace]
+        return [inputs]
     model = hints.get(params[1].name) if len(params) > 1 else None
     if isinstance(model, type) and issubclass(model, BaseModel):
         trace = model.model_validate(trace)
@@ -191,15 +193,23 @@ async def _serve_one(
     attempt = 0
     while True:
         try:
-            async with ws_client.connect(url, additional_headers={"X-API-Key": api_key}) as ws:
+            # max_size=None: the trace grows with every turn and the default 1 MiB cap would drop the socket (1009)
+            async with ws_client.connect(url, additional_headers={"X-API-Key": api_key}, max_size=None) as ws:
                 log.info("agent %s connected", agent_id)
-                attempt = 0
-                await _session(ws, handler, max_concurrency)
+                started = time.monotonic()
+                try:
+                    await _session(ws, handler, max_concurrency)
+                finally:
+                    if time.monotonic() - started >= _STABLE_AFTER:
+                        attempt = 0
             code = ws.close_code
         except InvalidStatus as e:
             code = e.response.status_code
             if (err := _fatal(code, agent_id)) is not None:
                 raise err from None
+            if 400 <= code < 500 and code not in (408, 429):  # e.g. 404: unknown agent id; retrying cannot help
+                raise AgentProxyError(f"Agent proxy refused agent {agent_id} ({code}): check the agent id.") from None
+            log.warning("agent %s handshake failed (%s)", agent_id, code)
         except ConnectionClosed as e:
             code = e.rcvd.code if e.rcvd else None
         except (OSError, asyncio.TimeoutError, ConnectionError) as e:

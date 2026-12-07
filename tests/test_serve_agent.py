@@ -39,6 +39,7 @@ class FakeProxy:
         self.responses: "asyncio.Queue[Dict[str, Any]]" = asyncio.Queue()
         self.pongs = 0
         self.port = 0
+        self.close_on_connect = False  # accept the handshake, then drop the socket at once
 
     async def _process_request(self, connection: Any, request: Any) -> Optional[Response]:
         self.attempts += 1
@@ -52,6 +53,9 @@ class FakeProxy:
 
     async def _handler(self, ws: Any) -> None:
         self.sockets.append(ws)
+        if self.close_on_connect:
+            await ws.close(1011)
+            return
         async for raw in ws:
             frame = json.loads(raw)
             if frame["type"] == "pong":
@@ -246,6 +250,28 @@ async def test_fatal_handshake_status_raises_without_retry(
     assert proxy.attempts == 1
 
 
+@pytest.mark.parametrize("status", [400, 404])
+async def test_other_client_error_handshake_raises_without_retry(
+    proxy: FakeProxy, client: AsyncHubClient, status: int
+) -> None:
+    proxy.handshake_statuses = [status]
+    with pytest.raises(AgentProxyError, match=str(status)):
+        await asyncio.wait_for(client.helpers.serve_agent("a1", lambda i: {}), 5)
+    assert proxy.attempts == 1
+
+
+@pytest.mark.parametrize("status", [408, 429])
+async def test_transient_client_error_handshake_is_retried(
+    proxy: FakeProxy, client: AsyncHubClient, status: int
+) -> None:
+    proxy.handshake_statuses = [status]
+    task = start(client, "a1", lambda i: {"ok": True})
+    await proxy.wait_connected()
+    await stop(task)
+
+    assert proxy.attempts == 2
+
+
 @pytest.mark.parametrize("code, exc", [(4401, AgentProxyAuthenticationError), (4403, AgentProxyPermissionError)])
 async def test_fatal_close_code_raises(proxy: FakeProxy, client: AsyncHubClient, code: int, exc: type) -> None:
     task = start(client, "a1", lambda i: {})
@@ -409,3 +435,46 @@ async def test_trace_annotated_with_a_subclass_receives_the_subclass(proxy: Fake
     reply = await _reply_for(proxy, client, handler, {"inputs": {}, "trace": trace})
 
     assert reply["body"]["outputs"] == {"seen": "SubTrace", "last": "9"}
+
+
+async def test_request_over_one_mib_is_answered(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    async def handler(inputs: Dict[str, Any]) -> Any:
+        return {"size": len(inputs["blob"])}
+
+    task = start(client, "a1", handler)
+    await proxy.wait_connected()
+    reply = await proxy.request("big", {"inputs": {"blob": "x" * (2 * 1024 * 1024)}, "trace": TRACE})
+    await stop(task)
+
+    assert reply["body"]["outputs"] == {"size": 2 * 1024 * 1024}
+
+
+async def test_backoff_keeps_growing_when_sessions_end_immediately(
+    proxy: FakeProxy, client: AsyncHubClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(agent_proxy, "_BACKOFF_BASE", 0.2)
+    monkeypatch.setattr(agent_proxy.random, "uniform", lambda a, b: b)  # no jitter: delays 0.2, 0.4, 0.8...
+    proxy.close_on_connect = True
+    task = start(client, "a1", lambda i: {})
+    await asyncio.sleep(1.0)
+    await stop(task)
+
+    assert proxy.attempts <= 3  # resetting the backoff on every connect would give 5-6 attempts
+
+
+async def test_handler_with_unreadable_signature_gets_inputs_only(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    class Opaque:
+        @property
+        def __signature__(self) -> Any:
+            raise ValueError("no signature available")
+
+        def __call__(self, inputs: Dict[str, Any]) -> Any:
+            return {"echo": inputs["q"]}
+
+    task = start(client, "a1", Opaque())
+    await proxy.wait_connected()
+    reply = await proxy.request("r1", {"inputs": {"q": "x"}, "trace": TRACE})
+    await stop(task)
+
+    assert reply["status"] == 200
+    assert reply["body"]["outputs"] == {"echo": "x"}

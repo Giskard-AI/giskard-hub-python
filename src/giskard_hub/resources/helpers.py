@@ -231,12 +231,13 @@ class HelpersResource(SyncAPIResource):
             back in ``trace["interactions"][-1]["metadata"]`` on the next turn. Inputs and outputs can be any
             JSON-serializable value. The handler owns the history.
         max_concurrency :
-            Maximum number of requests handled at once per agent (default: unlimited).
+            Maximum number of requests handled at once per agent (default: no limit of its own; sync handlers
+            still share the default thread pool, a few dozen threads).
 
         Raises
         ------
-        AgentProxyAuthenticationError, AgentProxyPermissionError, AgentProxyConflictError
-            On 401/4401, 403/4403 and 409. Dropped connections are retried with backoff.
+        AgentProxyAuthenticationError, AgentProxyPermissionError, AgentProxyConflictError, AgentProxyError
+            On 401/4401, 403/4403, 409 and other 4xx handshake statuses (except 408/429). Dropped connections are retried with backoff.
         """
         try:
             asyncio.run(agent_proxy.serve(self._client.base_url, self._client.api_key, agent, handler, max_concurrency))
