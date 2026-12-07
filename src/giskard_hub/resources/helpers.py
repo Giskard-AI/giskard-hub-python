@@ -240,7 +240,16 @@ class HelpersResource(SyncAPIResource):
             On 401/4401, 403/4403, 409 and other 4xx handshake statuses (except 408/429). Dropped connections are retried with backoff.
         """
         try:
-            asyncio.run(agent_proxy.serve(self._client.base_url, self._client.api_key, agent, handler, max_concurrency))
+            asyncio.run(
+                agent_proxy.serve(
+                    self._client.base_url,
+                    self._client.api_key,
+                    agent,
+                    handler,
+                    max_concurrency,
+                    agent_proxy.tls_context(self._client._client),
+                )
+            )
         except KeyboardInterrupt:
             pass
 
@@ -502,7 +511,14 @@ class AsyncHelpersResource(AsyncAPIResource):
 
         Async counterpart of `HelpersResource.serve_agent` (same arguments and errors).
         """
-        await agent_proxy.serve(self._client.base_url, self._client.api_key, agent, handler, max_concurrency)
+        await agent_proxy.serve(
+            self._client.base_url,
+            self._client.api_key,
+            agent,
+            handler,
+            max_concurrency,
+            agent_proxy.tls_context(self._client._client),
+        )
 
     async def print_metrics(self, entity: PrintMetricsEntity) -> None:
         """Print metrics for an evaluation or scan result to the console (async).

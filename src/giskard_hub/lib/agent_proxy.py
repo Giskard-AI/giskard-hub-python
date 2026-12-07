@@ -12,6 +12,7 @@ Requires the optional ``websockets`` dependency: ``pip install "giskard-hub[webs
 
 from __future__ import annotations
 
+import ssl
 import json
 import time
 import random
@@ -93,6 +94,14 @@ def _fatal(code: int, agent_id: str) -> Optional[AgentProxyError]:
     if code == 409:
         return AgentProxyConflictError(f"Agent {agent_id} is already connected elsewhere (409).")
     return None
+
+
+def tls_context(client: httpx.Client | httpx.AsyncClient) -> Optional[ssl.SSLContext]:
+    """The TLS context of the API client's httpx client, so the websocket trusts what the API calls trust.
+
+    shortcut: reads httpcore's private `_ssl_context`; replace with a public accessor if httpx adds one.
+    """
+    return getattr(getattr(client._transport, "_pool", None), "_ssl_context", None)  # type: ignore[attr-defined]
 
 
 def _reply(req_id: str, status: int, body: Any) -> str:
@@ -188,17 +197,23 @@ async def _session(ws: Any, handler: AgentHandler, max_concurrency: Optional[int
 
 
 async def _serve_one(
-    base_url: httpx.URL, api_key: str, agent_id: str, handler: AgentHandler, max_concurrency: Optional[int]
+    base_url: httpx.URL,
+    api_key: str,
+    agent_id: str,
+    handler: AgentHandler,
+    max_concurrency: Optional[int],
+    ssl_context: Optional[ssl.SSLContext],
 ) -> None:
     ws_client = _require_websockets()
     from websockets.exceptions import InvalidStatus, ConnectionClosed
 
     url = _connect_url(base_url, agent_id)
+    tls = {"ssl": ssl_context} if ssl_context is not None and url.startswith("wss:") else {}
     attempt = 0
     while True:
         try:
             # max_size=None: the trace grows with every turn and the default 1 MiB cap would drop the socket (1009)
-            async with ws_client.connect(url, additional_headers={"X-API-Key": api_key}, max_size=None) as ws:
+            async with ws_client.connect(url, additional_headers={"X-API-Key": api_key}, max_size=None, **tls) as ws:
                 log.info("agent %s connected", agent_id)
                 started = time.monotonic()
                 try:
@@ -245,6 +260,7 @@ async def serve(
     agent: Union[str, Mapping[str, AgentHandler]],
     handler: Optional[AgentHandler],
     max_concurrency: Optional[int],
+    ssl_context: Optional[ssl.SSLContext] = None,
 ) -> None:
     """Serve one or several agents until cancelled or a fatal error occurs (one socket per agent)."""
     handlers = _normalize(agent, handler)
@@ -253,7 +269,10 @@ async def serve(
     if max_concurrency is not None and max_concurrency < 1:
         raise ValueError("max_concurrency must be >= 1.")
     _require_websockets()
-    tasks = [asyncio.create_task(_serve_one(base_url, api_key, a, h, max_concurrency)) for a, h in handlers.items()]
+    tasks = [
+        asyncio.create_task(_serve_one(base_url, api_key, a, h, max_concurrency, ssl_context))
+        for a, h in handlers.items()
+    ]
     try:
         await asyncio.gather(*tasks)
     finally:

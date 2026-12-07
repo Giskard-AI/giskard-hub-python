@@ -532,3 +532,48 @@ async def test_a_tuple_is_the_answer_not_outputs_and_metadata(proxy: FakeProxy, 
     reply = await _reply_for(proxy, client, lambda inputs: ("a", "b"), _BODY)
 
     assert reply["body"] == {"outputs": ["a", "b"]}
+
+
+async def test_connection_uses_the_tls_context_of_the_client_http_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    import ssl
+
+    import httpx
+    import websockets.asyncio.client as ws_client
+
+    seen: Dict[str, Any] = {}
+
+    def fake_connect(url: str, **kwargs: Any) -> Any:
+        seen.update(kwargs)
+        raise agent_proxy_invalid_status()
+
+    def agent_proxy_invalid_status() -> Exception:
+        from websockets.exceptions import InvalidStatus
+
+        return InvalidStatus(Response(403, "denied", Headers(), b""))
+
+    monkeypatch.setattr(ws_client, "connect", fake_connect)
+    context = ssl.create_default_context()
+    hub = AsyncHubClient(api_key="k-1", base_url="https://hub.example", http_client=httpx.AsyncClient(verify=context))
+
+    with pytest.raises(AgentProxyPermissionError):
+        await hub.helpers.serve_agent("a1", lambda inputs: {})
+
+    assert seen["ssl"] is context
+
+
+async def test_plain_ws_connection_gets_no_tls_context(monkeypatch: pytest.MonkeyPatch, client: AsyncHubClient) -> None:
+    import websockets.asyncio.client as ws_client
+    from websockets.exceptions import InvalidStatus
+
+    seen: Dict[str, Any] = {}
+
+    def fake_connect(url: str, **kwargs: Any) -> Any:
+        seen.update(kwargs)
+        raise InvalidStatus(Response(403, "denied", Headers(), b""))
+
+    monkeypatch.setattr(ws_client, "connect", fake_connect)
+
+    with pytest.raises(AgentProxyPermissionError):
+        await client.helpers.serve_agent("a1", lambda inputs: {})
+
+    assert "ssl" not in seen
