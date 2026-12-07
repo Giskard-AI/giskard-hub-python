@@ -143,7 +143,7 @@ thread) or async:
   or keyword-only. Any other required parameter is an error. Annotate `trace` with
   `giskard.checks.Trace`, or a subclass of it, to receive that type instead of a dict (it is built from
   `interactions` and `annotations` only).
-- Return the outputs, or a `giskard.checks.Interaction` (or `(outputs, metadata)`) to attach
+- Return the outputs, or a `giskard.checks.Interaction` to attach
   `metadata`. It comes back in `trace["interactions"][-1]["metadata"]` on the next turn, which is how
   you keep a conversation or thread id. Websocket agents have no bindings, so the handler owns the
   history.

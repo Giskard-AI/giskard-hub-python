@@ -36,7 +36,7 @@ __all__ = [
 
 log = logging.getLogger("giskard_hub.agent_proxy")
 
-# A giskard target taking `inputs` and/or `trace` (injected by name), returning the outputs, `(outputs, metadata)`
+# A giskard target taking `inputs` and/or `trace` (injected by name), returning the outputs
 # or an `Interaction`; inputs and outputs can be any JSON-serializable value. Sync handlers run in a thread.
 AgentHandler = Callable[..., Union[Any, Awaitable[Any]]]
 
@@ -128,9 +128,7 @@ def _args(handler: AgentHandler, body: dict[str, Any]) -> tuple[list[Any], dict[
 def _reply_body(result: Any) -> dict[str, Any]:
     """Turn a handler result into the wire body `{outputs, metadata?}`; outputs may be any JSON value."""
     metadata = None
-    if isinstance(result, tuple) and len(result) == 2:
-        outputs, metadata = result
-    elif isinstance(result, BaseModel) and hasattr(result, "outputs") and hasattr(result, "metadata"):
+    if isinstance(result, BaseModel) and hasattr(result, "outputs") and hasattr(result, "metadata"):
         outputs, metadata = result.outputs, result.metadata  # a giskard Interaction
     else:
         outputs = result

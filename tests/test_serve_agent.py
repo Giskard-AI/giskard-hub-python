@@ -110,7 +110,7 @@ async def test_connects_with_api_key_and_replies_with_outputs_and_metadata(
 
     async def handler(inputs: Dict[str, Any], trace: Dict[str, Any]) -> Any:
         seen.append((inputs, trace))
-        return {"response": "hi"}, {"thread_id": "t1"}
+        return FakeInteraction(inputs=inputs, outputs={"response": "hi"}, metadata={"thread_id": "t1"})
 
     task = start(client, "a1", handler)
     await proxy.wait_connected()
@@ -526,3 +526,9 @@ async def test_unknown_required_parameter_is_a_clear_500(proxy: FakeProxy, clien
     assert reply["status"] == 500
     assert reply["body"]["error"]["type"] == "TypeError"
     assert "message" in reply["body"]["error"]["message"]
+
+
+async def test_a_tuple_is_the_answer_not_outputs_and_metadata(proxy: FakeProxy, client: AsyncHubClient) -> None:
+    reply = await _reply_for(proxy, client, lambda inputs: ("a", "b"), _BODY)
+
+    assert reply["body"] == {"outputs": ["a", "b"]}

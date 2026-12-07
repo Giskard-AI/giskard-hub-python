@@ -227,7 +227,7 @@ class HelpersResource(SyncAPIResource):
             A Giskard-style target, sync (run in a thread) or async: ``handler(inputs)`` or
             ``handler(inputs, trace)``. `trace` is the earlier turns (``{"interactions": [...], ...}``, empty on
             the first turn); annotate it with a pydantic model such as ``giskard.checks.Trace`` to receive that
-            model. Return the outputs, a ``giskard.checks.Interaction`` or ``(outputs, metadata)``; `metadata` comes
+            model. Return the outputs, or a ``giskard.checks.Interaction``; `metadata` comes
             back in ``trace["interactions"][-1]["metadata"]`` on the next turn. Inputs and outputs can be any
             JSON-serializable value. The handler owns the history.
         max_concurrency :
