@@ -301,8 +301,8 @@ class TestChecks:
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
-    def test_method_import_checks(self, client: HubClient) -> None:
-        check = client.checks.import_checks(
+    def test_method_upload(self, client: HubClient) -> None:
+        check = client.checks.upload(
             project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             file=b"[]",
         )
@@ -310,8 +310,8 @@ class TestChecks:
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
-    def test_raw_response_import_checks(self, client: HubClient) -> None:
-        response = client.checks.with_raw_response.import_checks(
+    def test_raw_response_upload(self, client: HubClient) -> None:
+        response = client.checks.with_raw_response.upload(
             project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             file=b"[]",
         )
@@ -323,8 +323,8 @@ class TestChecks:
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
-    def test_streaming_response_import_checks(self, client: HubClient) -> None:
-        with client.checks.with_streaming_response.import_checks(
+    def test_streaming_response_upload(self, client: HubClient) -> None:
+        with client.checks.with_streaming_response.upload(
             project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             file=b"[]",
         ) as response:
@@ -629,8 +629,8 @@ class TestAsyncChecks:
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
-    async def test_method_import_checks(self, async_client: AsyncHubClient) -> None:
-        check = await async_client.checks.import_checks(
+    async def test_method_upload(self, async_client: AsyncHubClient) -> None:
+        check = await async_client.checks.upload(
             project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             file=b"[]",
         )
@@ -638,8 +638,8 @@ class TestAsyncChecks:
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
-    async def test_raw_response_import_checks(self, async_client: AsyncHubClient) -> None:
-        response = await async_client.checks.with_raw_response.import_checks(
+    async def test_raw_response_upload(self, async_client: AsyncHubClient) -> None:
+        response = await async_client.checks.with_raw_response.upload(
             project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             file=b"[]",
         )
@@ -651,8 +651,8 @@ class TestAsyncChecks:
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
-    async def test_streaming_response_import_checks(self, async_client: AsyncHubClient) -> None:
-        async with async_client.checks.with_streaming_response.import_checks(
+    async def test_streaming_response_upload(self, async_client: AsyncHubClient) -> None:
+        async with async_client.checks.with_streaming_response.upload(
             project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             file=b"[]",
         ) as response:

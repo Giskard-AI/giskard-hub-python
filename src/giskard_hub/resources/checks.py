@@ -433,7 +433,7 @@ class ChecksResource(SyncAPIResource):
 
         return self._unwrap(response)
 
-    def import_checks(
+    def upload(
         self,
         *,
         project_id: str,
@@ -892,7 +892,7 @@ class AsyncChecksResource(AsyncAPIResource):
 
         return self._unwrap(response)
 
-    async def import_checks(
+    async def upload(
         self,
         *,
         project_id: str,
@@ -971,8 +971,8 @@ class ChecksResourceWithRawResponse:
         self.bulk_delete = to_raw_response_wrapper(
             checks.bulk_delete,
         )
-        self.import_checks = to_raw_response_wrapper(
-            checks.import_checks,
+        self.upload = to_raw_response_wrapper(
+            checks.upload,
         )
 
 
@@ -998,8 +998,8 @@ class AsyncChecksResourceWithRawResponse:
         self.bulk_delete = async_to_raw_response_wrapper(
             checks.bulk_delete,
         )
-        self.import_checks = async_to_raw_response_wrapper(
-            checks.import_checks,
+        self.upload = async_to_raw_response_wrapper(
+            checks.upload,
         )
 
 
@@ -1025,8 +1025,8 @@ class ChecksResourceWithStreamingResponse:
         self.bulk_delete = to_streamed_response_wrapper(
             checks.bulk_delete,
         )
-        self.import_checks = to_streamed_response_wrapper(
-            checks.import_checks,
+        self.upload = to_streamed_response_wrapper(
+            checks.upload,
         )
 
 
@@ -1052,6 +1052,6 @@ class AsyncChecksResourceWithStreamingResponse:
         self.bulk_delete = async_to_streamed_response_wrapper(
             checks.bulk_delete,
         )
-        self.import_checks = async_to_streamed_response_wrapper(
-            checks.import_checks,
+        self.upload = async_to_streamed_response_wrapper(
+            checks.upload,
         )

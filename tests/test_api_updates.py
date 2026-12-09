@@ -250,10 +250,10 @@ PAGE = {"count": 1, "offset": 0, "limit": 50, "total": 1}
 
 
 @pytest.mark.respx(base_url=base_url)
-def test_import_checks_sends_file_and_project_query(client: HubClient, respx_mock: MockRouter) -> None:
+def test_checks_upload_sends_file_and_project_query(client: HubClient, respx_mock: MockRouter) -> None:
     route = respx_mock.post("/v2/checks/import").mock(return_value=httpx.Response(200, json={"data": [CHECK]}))
 
-    imported = client.checks.import_checks(
+    imported = client.checks.upload(
         project_id=ID,
         file=("checks.json", b"[]", "application/json"),
     )
