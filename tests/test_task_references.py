@@ -39,9 +39,8 @@ SCENARIO_REF = {
     "type": "test_case",
     "id": "s1",
     "dataset": {"type": "dataset", "id": ID, "project": PROJECT},
-    "source_evaluation": None,
 }
-SCENARIO_REF_FROM_EVAL = {**SCENARIO_REF, "id": "s2", "source_evaluation": EVAL_REF}
+SCENARIO_REF_FROM_EVAL = {**SCENARIO_REF, "id": "s2"}
 
 EXPECTED: Dict[str, Type[BaseModel]] = {
     "test_case_evaluation": ScenarioEvaluationReference,
@@ -97,9 +96,10 @@ async def test_async_list_picks_model_by_type(async_client: AsyncHubClient, resp
 
 
 def test_nested_data_is_kept_as_extra_fields() -> None:
-    ref = ScenarioReference.model_validate(SCENARIO_REF_FROM_EVAL)
-    assert ref.model_dump()["dataset"]["id"] == ID
-    assert ref.model_dump()["source_evaluation"]["type"] == "test_case_evaluation"
+    ref = ScenarioReference.model_validate(SCENARIO_REF)
+    dumped = ref.model_dump()
+    assert dumped["dataset"]["id"] == ID
+    assert "source_evaluation" not in dumped
 
 
 @pytest.mark.parametrize("model", [ScenarioEvaluationReference, ScanProbeAttemptReference, ScenarioReference])

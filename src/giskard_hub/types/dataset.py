@@ -155,6 +155,7 @@ class DatasetSearchScenariosParams(TypedDict, total=False):
     filters: Optional[ScenarioFiltersParam]
     limit: int
     offset: int
+    summary: bool
 
 
 DatasetSearchTestCasesParams = DatasetSearchScenariosParams

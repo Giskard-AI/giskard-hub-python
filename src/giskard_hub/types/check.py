@@ -19,7 +19,7 @@ import pydantic
 from pydantic import Field
 
 from .common import JsonValue, TaskState
-from .._types import SequenceNotStr
+from .._types import FileTypes, SequenceNotStr
 from .._models import BaseModel
 
 __all__ = [
@@ -84,6 +84,8 @@ __all__ = [
     "CheckCreateParams",
     "CheckUpdateParams",
     "CheckBulkDeleteParams",
+    "CheckImportParams",
+    "CheckImportPreview",
     "Interaction",
     "InteractionParam",
     "InteractionCheckConfig",
@@ -565,6 +567,14 @@ class Check(BaseModel):
         return {**d, "params": _extract_check_params(d)}
 
 
+class CheckImportPreview(BaseModel):
+    row_count: int
+    compatible: bool
+    message: Optional[str] = None
+    errors: List[str]
+    error_count: int
+
+
 class CheckResult(BaseModel):
     name: str
     display_name: Optional[str] = None
@@ -668,6 +678,11 @@ class CheckUpdateParams(TypedDict, total=False):
 
 class CheckBulkDeleteParams(TypedDict, total=False):
     check_ids: Required[SequenceNotStr[str]]
+
+
+class CheckImportParams(TypedDict, total=False):
+    file: Required[FileTypes]
+    project_id: Required[str]
 
 
 # ---------------------------------------------------------------------------

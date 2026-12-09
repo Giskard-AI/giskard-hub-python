@@ -14,6 +14,7 @@ from .._models import BaseModel
 
 __all__ = [
     "Scenario",
+    "ScenarioSearch",
     "ScenarioReference",
     "ScenarioComment",
     "ScenarioSchemaValidation",
@@ -98,6 +99,12 @@ class Scenario(BaseModel):
     def messages(self) -> List[ChatMessage]:
         """Deprecated flattened view of the first interaction's input messages."""
         return _first_interaction_messages(self.interactions)
+
+
+class ScenarioSearch(Scenario):
+    """A scenario search row, including which interaction matched the search term."""
+
+    matched_interaction_position: Optional[int] = None
 
 
 # ---------------------------------------------------------------------------

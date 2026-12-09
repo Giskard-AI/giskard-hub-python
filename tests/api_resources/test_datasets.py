@@ -13,6 +13,7 @@ from giskard_hub.types import (
     Dataset,
     TestCase,
     CreditEstimate,
+    ScenarioSearch,
     APIPaginatedMetadata,
     BulkCreateDatasetScenarios,
 )
@@ -547,7 +548,7 @@ class TestDatasets:
         result = client.datasets.search_test_cases(
             "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(List[TestCase], result, path=["response"])
+        assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -572,8 +573,9 @@ class TestDatasets:
             ],
             limit=10,
             offset=0,
+            summary=True,
         )
-        assert_matches_type(List[TestCase], result, path=["response"])
+        assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -582,7 +584,7 @@ class TestDatasets:
             "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             include_metadata=True,
         )
-        assert_matches_type(Tuple[List[TestCase], APIPaginatedMetadata], result, path=["response"])
+        assert_matches_type(Tuple[List[ScenarioSearch], APIPaginatedMetadata], result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -594,7 +596,7 @@ class TestDatasets:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = response.parse()
-        assert_matches_type(List[TestCase], result, path=["response"])
+        assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -606,7 +608,7 @@ class TestDatasets:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = response.parse()
-            assert_matches_type(List[TestCase], result, path=["response"])
+            assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -1262,7 +1264,7 @@ class TestAsyncDatasets:
         result = await async_client.datasets.search_test_cases(
             "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(List[TestCase], result, path=["response"])
+        assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -1287,8 +1289,9 @@ class TestAsyncDatasets:
             ],
             limit=10,
             offset=0,
+            summary=True,
         )
-        assert_matches_type(List[TestCase], result, path=["response"])
+        assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -1297,7 +1300,7 @@ class TestAsyncDatasets:
             "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             include_metadata=True,
         )
-        assert_matches_type(Tuple[List[TestCase], APIPaginatedMetadata], result, path=["response"])
+        assert_matches_type(Tuple[List[ScenarioSearch], APIPaginatedMetadata], result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -1309,7 +1312,7 @@ class TestAsyncDatasets:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = await response.parse()
-        assert_matches_type(List[TestCase], result, path=["response"])
+        assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -1321,7 +1324,7 @@ class TestAsyncDatasets:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = await response.parse()
-            assert_matches_type(List[TestCase], result, path=["response"])
+            assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 

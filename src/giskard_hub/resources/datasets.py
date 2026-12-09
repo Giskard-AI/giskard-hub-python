@@ -41,7 +41,7 @@ from ..types.dataset import (
     DatasetEstimateDocumentBasedParams,
     DatasetGenerateDocumentBasedParams,
 )
-from ..types.scenario import Scenario
+from ..types.scenario import Scenario, ScenarioSearch
 from ._interaction_helpers import (
     is_legacy_upload_item,
     normalize_interactions,
@@ -1132,12 +1132,13 @@ class DatasetsResource(SyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
+        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: Literal[False] = False,
-    ) -> List[Scenario]: ...
+    ) -> List[ScenarioSearch]: ...
 
     @overload
     def search_scenarios(
@@ -1149,12 +1150,13 @@ class DatasetsResource(SyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
+        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: Literal[True] = True,
-    ) -> Tuple[List[Scenario], APIPaginatedMetadata]: ...
+    ) -> Tuple[List[ScenarioSearch], APIPaginatedMetadata]: ...
 
     def search_scenarios(
         self,
@@ -1165,6 +1167,7 @@ class DatasetsResource(SyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
+        summary: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -1172,7 +1175,7 @@ class DatasetsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: bool = False,
-    ) -> List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]:
+    ) -> List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]:
         """Search scenarios in a dataset using filters, sorting, and pagination.
 
         Parameters
@@ -1189,6 +1192,9 @@ class DatasetsResource(SyncAPIResource):
             Maximum number of results to return.
         offset : int
             Number of results to skip.
+        summary : bool | Omit
+            When true, return a compact projection of each scenario. The matched
+            interaction position is included either way.
 
         Other Parameters
         ----------------
@@ -1203,7 +1209,7 @@ class DatasetsResource(SyncAPIResource):
 
         Returns
         -------
-        List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]
+        List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]
             A list of matching scenarios, optionally with pagination metadata.
 
         Raises
@@ -1229,11 +1235,11 @@ class DatasetsResource(SyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
                 query=maybe_transform(
-                    {"limit": limit, "offset": offset},
+                    {"limit": limit, "offset": offset, "summary": summary},
                     DatasetSearchScenariosParams,
                 ),
             ),
-            cast_to=APIPaginatedResponse[Scenario, None],
+            cast_to=APIPaginatedResponse[ScenarioSearch, None],
         )
 
         return self._unwrap_paginated(response, include_metadata)
@@ -1266,12 +1272,13 @@ class DatasetsResource(SyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
+        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: bool = False,
-    ) -> List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]:
+    ) -> List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]:
         """Deprecated alias of `search_scenarios`."""
         warnings.warn(_SEARCH_TEST_CASES_DEPRECATION, DeprecationWarning, stacklevel=2)
         if include_metadata:
@@ -1282,6 +1289,7 @@ class DatasetsResource(SyncAPIResource):
                 filters=filters,
                 limit=limit,
                 offset=offset,
+                summary=summary,
                 extra_headers=extra_headers,
                 extra_query=extra_query,
                 extra_body=extra_body,
@@ -1295,6 +1303,7 @@ class DatasetsResource(SyncAPIResource):
             filters=filters,
             limit=limit,
             offset=offset,
+            summary=summary,
             extra_headers=extra_headers,
             extra_query=extra_query,
             extra_body=extra_body,
@@ -2265,12 +2274,13 @@ class AsyncDatasetsResource(AsyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
+        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: Literal[False] = False,
-    ) -> List[Scenario]: ...
+    ) -> List[ScenarioSearch]: ...
 
     @overload
     async def search_scenarios(
@@ -2282,12 +2292,13 @@ class AsyncDatasetsResource(AsyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
+        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: Literal[True] = True,
-    ) -> Tuple[List[Scenario], APIPaginatedMetadata]: ...
+    ) -> Tuple[List[ScenarioSearch], APIPaginatedMetadata]: ...
 
     async def search_scenarios(
         self,
@@ -2298,6 +2309,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
+        summary: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -2305,7 +2317,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: bool = False,
-    ) -> List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]:
+    ) -> List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]:
         """Search scenarios in a dataset using filters, sorting, and pagination.
 
         Parameters
@@ -2322,6 +2334,9 @@ class AsyncDatasetsResource(AsyncAPIResource):
             Maximum number of results to return.
         offset : int
             Number of results to skip.
+        summary : bool | Omit
+            When true, return a compact projection of each scenario. The matched
+            interaction position is included either way.
 
         Other Parameters
         ----------------
@@ -2336,7 +2351,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
 
         Returns
         -------
-        List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]
+        List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]
             A list of matching scenarios, optionally with pagination metadata.
 
         Raises
@@ -2362,11 +2377,11 @@ class AsyncDatasetsResource(AsyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
                 query=await async_maybe_transform(
-                    {"limit": limit, "offset": offset},
+                    {"limit": limit, "offset": offset, "summary": summary},
                     DatasetSearchScenariosParams,
                 ),
             ),
-            cast_to=APIPaginatedResponse[Scenario, None],
+            cast_to=APIPaginatedResponse[ScenarioSearch, None],
         )
 
         return self._unwrap_paginated(response, include_metadata)
@@ -2399,12 +2414,13 @@ class AsyncDatasetsResource(AsyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
+        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: bool = False,
-    ) -> List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]:
+    ) -> List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]:
         """Deprecated alias of `search_scenarios`."""
         warnings.warn(_SEARCH_TEST_CASES_DEPRECATION, DeprecationWarning, stacklevel=2)
         if include_metadata:
@@ -2415,6 +2431,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
                 filters=filters,
                 limit=limit,
                 offset=offset,
+                summary=summary,
                 extra_headers=extra_headers,
                 extra_query=extra_query,
                 extra_body=extra_body,
@@ -2428,6 +2445,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
             filters=filters,
             limit=limit,
             offset=offset,
+            summary=summary,
             extra_headers=extra_headers,
             extra_query=extra_query,
             extra_body=extra_body,

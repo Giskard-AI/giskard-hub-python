@@ -9,7 +9,7 @@ import pytest
 
 from giskard_hub import HubClient, AsyncHubClient
 from tests.utils import assert_matches_type
-from giskard_hub.types import Check
+from giskard_hub.types import Check, CheckImportPreview
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -296,6 +296,80 @@ class TestChecks:
 
             check = response.parse()
             assert_matches_type(None, check, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_method_import_checks(self, client: HubClient) -> None:
+        check = client.checks.import_checks(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        )
+        assert_matches_type(List[Check], check, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_raw_response_import_checks(self, client: HubClient) -> None:
+        response = client.checks.with_raw_response.import_checks(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        check = response.parse()
+        assert_matches_type(List[Check], check, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_streaming_response_import_checks(self, client: HubClient) -> None:
+        with client.checks.with_streaming_response.import_checks(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            check = response.parse()
+            assert_matches_type(List[Check], check, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_method_preview_import(self, client: HubClient) -> None:
+        preview = client.checks.preview_import(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        )
+        assert_matches_type(CheckImportPreview, preview, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_raw_response_preview_import(self, client: HubClient) -> None:
+        response = client.checks.with_raw_response.preview_import(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        preview = response.parse()
+        assert_matches_type(CheckImportPreview, preview, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_streaming_response_preview_import(self, client: HubClient) -> None:
+        with client.checks.with_streaming_response.preview_import(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            preview = response.parse()
+            assert_matches_type(CheckImportPreview, preview, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -587,5 +661,79 @@ class TestAsyncChecks:
 
             check = await response.parse()
             assert_matches_type(None, check, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_method_import_checks(self, async_client: AsyncHubClient) -> None:
+        check = await async_client.checks.import_checks(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        )
+        assert_matches_type(List[Check], check, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_raw_response_import_checks(self, async_client: AsyncHubClient) -> None:
+        response = await async_client.checks.with_raw_response.import_checks(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        check = await response.parse()
+        assert_matches_type(List[Check], check, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_streaming_response_import_checks(self, async_client: AsyncHubClient) -> None:
+        async with async_client.checks.with_streaming_response.import_checks(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            check = await response.parse()
+            assert_matches_type(List[Check], check, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_method_preview_import(self, async_client: AsyncHubClient) -> None:
+        preview = await async_client.checks.preview_import(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        )
+        assert_matches_type(CheckImportPreview, preview, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_raw_response_preview_import(self, async_client: AsyncHubClient) -> None:
+        response = await async_client.checks.with_raw_response.preview_import(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        preview = await response.parse()
+        assert_matches_type(CheckImportPreview, preview, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_streaming_response_preview_import(self, async_client: AsyncHubClient) -> None:
+        async with async_client.checks.with_streaming_response.preview_import(
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            file=b"[]",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            preview = await response.parse()
+            assert_matches_type(CheckImportPreview, preview, path=["response"])
 
         assert cast(Any, response.is_closed) is True

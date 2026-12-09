@@ -4,7 +4,7 @@ Types are organized by domain into consolidated modules:
 
 - common: Generic response wrappers, filter/order helpers, TaskState, TaskProgress
 - chat: ChatMessage, Header and their param variants
-- user: User, UserReference
+- user: User, UserReference, CurrentUser
 - execution: ExecutionError, execution status types
 - agent: Agent, AgentOutput, MinimalAgent and params
 - check: Check, spec, annotations and params
@@ -15,12 +15,12 @@ Types are organized by domain into consolidated modules:
 - evaluation: Evaluation, Metric, ScenarioEvaluation, result params
 - scan: Scan, ScanCategory, ScanProbe types and params
 - prompt_preset: PromptPreset, PromptPresetPreview and params
-- scenario: Scenario (dataset item), comments, params
+- scenario: Scenario (dataset item), ScenarioSearch, comments, params
 - test_case: deprecated aliases of the scenario types
 - scheduled_evaluation: ScheduledEvaluation, FrequencyOption and params
 - playground_chat: PlaygroundChat and params
 - project: Project and params
-- credit: CreditEstimate, CreditUsageSummary
+- credit: CreditEstimate, CreditUsageSummary, CreditLedgerEntry, CreditBalancePoint
 - red_team_audit: RedTeamAudit, RedTeamAuditContent, RedTeamAuditLogs and params
 """
 
@@ -52,9 +52,11 @@ from .chat import (
 
 # -- user ------------------------------------------------------------------
 from .user import (
+    CurrentUser as CurrentUser,
     GroupReference as GroupReference,
     User as User,
     UserReference as UserReference,
+    UserUpdateParams as UserUpdateParams,
 )
 
 # -- execution -------------------------------------------------------------
@@ -98,6 +100,8 @@ from .check import (
     Check as Check,
     CheckBulkDeleteParams as CheckBulkDeleteParams,
     CheckConfig as CheckConfig,
+    CheckImportParams as CheckImportParams,
+    CheckImportPreview as CheckImportPreview,
     CheckConfigParam as CheckConfigParam,
     CheckCreateParams as CheckCreateParams,
     CheckListParams as CheckListParams,
@@ -296,6 +300,7 @@ from .scenario import (
     BulkMoveScenariosParams as BulkMoveScenariosParams,
     Scenario as Scenario,
     ScenarioBulkDeleteParams as ScenarioBulkDeleteParams,
+    ScenarioSearch as ScenarioSearch,
     ScenarioBulkUpdateParams as ScenarioBulkUpdateParams,
     ScenarioComment as ScenarioComment,
     ScenarioCommentAddParams as ScenarioCommentAddParams,
@@ -356,9 +361,15 @@ from .project import (
 
 # -- credit ----------------------------------------------------------------
 from .credit import (
+    CreditBalancePoint as CreditBalancePoint,
     CreditEstimate as CreditEstimate,
+    CreditLedgerEntry as CreditLedgerEntry,
+    CreditLedgerEntryType as CreditLedgerEntryType,
     CreditOperation as CreditOperation,
+    CreditRates as CreditRates,
     CreditUsageSummary as CreditUsageSummary,
+    UsageListCreditLedgerParams as UsageListCreditLedgerParams,
+    UsageRetrieveCreditBalanceHistoryParams as UsageRetrieveCreditBalanceHistoryParams,
     UsageRetrieveCreditsParams as UsageRetrieveCreditsParams,
 )
 
@@ -424,6 +435,8 @@ __all__ = [
     "GroupReference",
     "User",
     "UserReference",
+    "CurrentUser",
+    "UserUpdateParams",
     # execution
     "ExecutionError",
     "ExecutionErrorParam",
@@ -522,6 +535,8 @@ __all__ = [
     "CheckCreateParams",
     "CheckUpdateParams",
     "CheckBulkDeleteParams",
+    "CheckImportParams",
+    "CheckImportPreview",
     # audit
     "ActionType",
     "Audit",
@@ -630,6 +645,7 @@ __all__ = [
     "PromptPresetPreviewParams",
     # scenario
     "Scenario",
+    "ScenarioSearch",
     "ScenarioReference",
     "ScenarioComment",
     "ScenarioSchemaValidation",
@@ -680,7 +696,13 @@ __all__ = [
     "CreditOperation",
     "CreditEstimate",
     "CreditUsageSummary",
+    "CreditRates",
+    "CreditBalancePoint",
+    "CreditLedgerEntryType",
+    "CreditLedgerEntry",
     "UsageRetrieveCreditsParams",
+    "UsageRetrieveCreditBalanceHistoryParams",
+    "UsageListCreditLedgerParams",
     # red team audit
     "RedTeamAudit",
     "RedTeamAuditContent",

@@ -70,6 +70,7 @@ from giskard_hub.types import (
     SemanticSimilarityParams,
     StringMatchingParams,
     ToxicityParams,
+    CheckImportPreview,
 )
 ```
 
@@ -81,6 +82,8 @@ Methods:
 - <code title="get /v2/checks">client.checks.<a href="./src/giskard_hub/resources/checks.py">list</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> List[<a href="./src/giskard_hub/types/check.py">Check</a>]</code>
 - <code title="delete /v2/checks/{check_id}">client.checks.<a href="./src/giskard_hub/resources/checks.py">delete</a>(check_id) -> None</code>
 - <code title="delete /v2/checks">client.checks.<a href="./src/giskard_hub/resources/checks.py">bulk_delete</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> None</code>
+- <code title="post /v2/checks/import">client.checks.<a href="./src/giskard_hub/resources/checks.py">import_checks</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> List[<a href="./src/giskard_hub/types/check.py">Check</a>]</code>
+- <code title="post /v2/checks/import/preview">client.checks.<a href="./src/giskard_hub/resources/checks.py">preview_import</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> <a href="./src/giskard_hub/types/check.py">CheckImportPreview</a></code>
 
 # Datasets
 
@@ -91,6 +94,7 @@ from giskard_hub.types import (
     BulkCreateDatasetScenarios,
     Dataset,
     Scenario,
+    ScenarioSearch,
     TestCase,
     TaskProgress,
     CreditEstimate,
@@ -115,9 +119,9 @@ Methods:
 - <code title="get /v2/datasets/{dataset_id}/tags">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">list_tags</a>(dataset_id) -> List[str]</code>
 - <code title="post /v2/datasets/{dataset_id}/scenarios/bulk">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">bulk_create_scenarios</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>) -> <a href="./src/giskard_hub/types/dataset.py">BulkCreateDatasetScenarios</a></code>
 - <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">list_scenarios</a>(dataset_id) -> List[<a href="./src/giskard_hub/types/scenario.py">Scenario</a>]</code>
-- <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">search_scenarios</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/scenario.py">Scenario</a>] | Tuple[List[<a href="./src/giskard_hub/types/scenario.py">Scenario</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code>
+- <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">search_scenarios</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/scenario.py">ScenarioSearch</a>] | Tuple[List[<a href="./src/giskard_hub/types/scenario.py">ScenarioSearch</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code>
 - <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">list_test_cases</a>(dataset_id) -> List[<a href="./src/giskard_hub/types/test_case.py">TestCase</a>]</code> (deprecated alias of `list_scenarios`)
-- <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">search_test_cases</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/test_case.py">TestCase</a>] | Tuple[List[<a href="./src/giskard_hub/types/test_case.py">TestCase</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code> (deprecated alias of `search_scenarios`)
+- <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">search_test_cases</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/scenario.py">ScenarioSearch</a>] | Tuple[List[<a href="./src/giskard_hub/types/scenario.py">ScenarioSearch</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code> (deprecated alias of `search_scenarios`)
 
 # Evaluations
 
@@ -524,6 +528,20 @@ Methods:
 - <code title="get /v2/red-team-audits/{audit_id}/logs">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">retrieve_logs</a>(audit_id, \*\*<a href="src/giskard_hub/types/red_team_audit.py">params</a>) -> <a href="./src/giskard_hub/types/red_team_audit.py">RedTeamAuditLogs</a></code>
 - <code title="post /v2/red-team-audits/estimate">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">estimate</a>(\*\*<a href="src/giskard_hub/types/red_team_audit.py">params</a>) -> <a href="./src/giskard_hub/types/credit.py">CreditEstimate</a></code>
 
+# Users
+
+Types:
+
+```python
+from giskard_hub.types import (
+    CurrentUser,
+)
+```
+
+Methods:
+
+- <code title="patch /v2/users/current">client.users.<a href="./src/giskard_hub/resources/users.py">update</a>(\*\*<a href="src/giskard_hub/types/user.py">params</a>) -> <a href="./src/giskard_hub/types/user.py">CurrentUser</a></code>
+
 # Usage
 
 Types:
@@ -531,9 +549,17 @@ Types:
 ```python
 from giskard_hub.types import (
     CreditUsageSummary,
+    CreditRates,
+    CreditBalancePoint,
+    CreditLedgerEntry,
+    APIPaginatedMetadata,
 )
 ```
 
 Methods:
 
 - <code title="get /v2/usage/credits">client.usage.<a href="./src/giskard_hub/resources/usage.py">retrieve_credits</a>(\*\*<a href="src/giskard_hub/types/credit.py">params</a>) -> <a href="./src/giskard_hub/types/credit.py">CreditUsageSummary</a></code>
+- <code title="get /v2/usage/credits/rates">client.usage.<a href="./src/giskard_hub/resources/usage.py">retrieve_rates</a>() -> <a href="./src/giskard_hub/types/credit.py">CreditRates</a></code>
+- <code title="get /v2/usage/credits/balance-history">client.usage.<a href="./src/giskard_hub/resources/usage.py">retrieve_balance_history</a>(\*\*<a href="src/giskard_hub/types/credit.py">params</a>) -> List[<a href="./src/giskard_hub/types/credit.py">CreditBalancePoint</a>]</code>
+- <code title="get /v2/usage/credits/ledger">client.usage.<a href="./src/giskard_hub/resources/usage.py">list_ledger</a>(\*\*<a href="src/giskard_hub/types/credit.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/credit.py">CreditLedgerEntry</a>] | Tuple[List[<a href="./src/giskard_hub/types/credit.py">CreditLedgerEntry</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code>
+- <code title="get /v2/usage/credits/ledger/export">client.usage.<a href="./src/giskard_hub/resources/usage.py">export_ledger</a>() -> List[<a href="./src/giskard_hub/types/credit.py">CreditLedgerEntry</a>]</code>

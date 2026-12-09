@@ -1,15 +1,23 @@
 """Credit estimate and usage types."""
 
-from typing import Optional, TypeAlias, TypedDict
+from typing import Dict, Optional, TypeAlias, TypedDict
+from datetime import date, datetime
 from typing_extensions import Literal
 
+from .._types import SequenceNotStr
 from .._models import BaseModel
 
 __all__ = [
     "CreditOperation",
     "CreditEstimate",
     "CreditUsageSummary",
+    "CreditRates",
+    "CreditBalancePoint",
+    "CreditLedgerEntryType",
+    "CreditLedgerEntry",
     "UsageRetrieveCreditsParams",
+    "UsageRetrieveCreditBalanceHistoryParams",
+    "UsageListCreditLedgerParams",
 ]
 
 CreditOperation: TypeAlias = Literal[
@@ -44,3 +52,33 @@ class CreditUsageSummary(BaseModel):
 class UsageRetrieveCreditsParams(TypedDict, total=False):
     project_id: Optional[str]
     user_id: Optional[str]
+
+
+CreditRates: TypeAlias = Dict[str, float]
+
+
+CreditLedgerEntryType: TypeAlias = Literal["seed", "top_up", "debit", "refund", "correction"]
+
+
+class CreditBalancePoint(BaseModel):
+    day: date
+    balance: float
+
+
+class CreditLedgerEntry(BaseModel):
+    id: str
+    entry_type: CreditLedgerEntryType
+    operation: str
+    amount: float
+    created_at: datetime
+
+
+class UsageRetrieveCreditBalanceHistoryParams(TypedDict, total=False):
+    days: int
+
+
+class UsageListCreditLedgerParams(TypedDict, total=False):
+    entry_types: Optional[SequenceNotStr[CreditLedgerEntryType]]
+    limit: int
+    newest_first: bool
+    offset: int
