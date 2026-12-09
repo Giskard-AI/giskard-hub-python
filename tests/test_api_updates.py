@@ -297,7 +297,7 @@ def test_credit_rates_and_ledger(client: HubClient, respx_mock: MockRouter) -> N
 
 
 @pytest.mark.respx(base_url=base_url)
-def test_search_scenarios_parses_match(client: HubClient, respx_mock: MockRouter) -> None:
+def test_search_scenarios_keeps_matched_interaction_position(client: HubClient, respx_mock: MockRouter) -> None:
     route = respx_mock.post(f"/v2/datasets/{ID}/scenarios/search").mock(
         return_value=httpx.Response(
             200,
@@ -319,5 +319,6 @@ def test_search_scenarios_parses_match(client: HubClient, respx_mock: MockRouter
 
     scenarios = client.datasets.search_scenarios(ID, query="hello")
 
-    assert scenarios[0].matched_interaction_position == 2
+    # Not declared on Scenario (a narrower return type would break callers), but kept as an extra field.
+    assert scenarios[0].to_dict()["matched_interaction_position"] == 2
     assert json.loads(route.calls.last.request.read())["search"] == "hello"

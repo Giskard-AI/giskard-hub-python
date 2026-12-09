@@ -41,7 +41,7 @@ from ..types.dataset import (
     DatasetEstimateDocumentBasedParams,
     DatasetGenerateDocumentBasedParams,
 )
-from ..types.scenario import Scenario, ScenarioSearch
+from ..types.scenario import Scenario
 from ._interaction_helpers import (
     is_legacy_upload_item,
     normalize_interactions,
@@ -1137,7 +1137,7 @@ class DatasetsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: Literal[False] = False,
-    ) -> List[ScenarioSearch]: ...
+    ) -> List[Scenario]: ...
 
     @overload
     def search_scenarios(
@@ -1154,7 +1154,7 @@ class DatasetsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: Literal[True] = True,
-    ) -> Tuple[List[ScenarioSearch], APIPaginatedMetadata]: ...
+    ) -> Tuple[List[Scenario], APIPaginatedMetadata]: ...
 
     def search_scenarios(
         self,
@@ -1172,7 +1172,7 @@ class DatasetsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: bool = False,
-    ) -> List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]:
+    ) -> List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]:
         """Search scenarios in a dataset using filters, sorting, and pagination.
 
         Parameters
@@ -1203,7 +1203,7 @@ class DatasetsResource(SyncAPIResource):
 
         Returns
         -------
-        List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]
+        List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]
             A list of matching scenarios, optionally with pagination metadata.
 
         Raises
@@ -1233,7 +1233,7 @@ class DatasetsResource(SyncAPIResource):
                     DatasetSearchScenariosParams,
                 ),
             ),
-            cast_to=APIPaginatedResponse[ScenarioSearch, None],
+            cast_to=APIPaginatedResponse[Scenario, None],
         )
 
         return self._unwrap_paginated(response, include_metadata)
@@ -1271,7 +1271,7 @@ class DatasetsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: bool = False,
-    ) -> List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]:
+    ) -> List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]:
         """Deprecated alias of `search_scenarios`."""
         warnings.warn(_SEARCH_TEST_CASES_DEPRECATION, DeprecationWarning, stacklevel=2)
         if include_metadata:
@@ -2270,7 +2270,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: Literal[False] = False,
-    ) -> List[ScenarioSearch]: ...
+    ) -> List[Scenario]: ...
 
     @overload
     async def search_scenarios(
@@ -2287,7 +2287,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: Literal[True] = True,
-    ) -> Tuple[List[ScenarioSearch], APIPaginatedMetadata]: ...
+    ) -> Tuple[List[Scenario], APIPaginatedMetadata]: ...
 
     async def search_scenarios(
         self,
@@ -2305,7 +2305,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: bool = False,
-    ) -> List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]:
+    ) -> List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]:
         """Search scenarios in a dataset using filters, sorting, and pagination.
 
         Parameters
@@ -2336,7 +2336,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
 
         Returns
         -------
-        List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]
+        List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]
             A list of matching scenarios, optionally with pagination metadata.
 
         Raises
@@ -2366,7 +2366,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
                     DatasetSearchScenariosParams,
                 ),
             ),
-            cast_to=APIPaginatedResponse[ScenarioSearch, None],
+            cast_to=APIPaginatedResponse[Scenario, None],
         )
 
         return self._unwrap_paginated(response, include_metadata)
@@ -2404,7 +2404,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
         include_metadata: bool = False,
-    ) -> List[ScenarioSearch] | Tuple[List[ScenarioSearch], APIPaginatedMetadata]:
+    ) -> List[Scenario] | Tuple[List[Scenario], APIPaginatedMetadata]:
         """Deprecated alias of `search_scenarios`."""
         warnings.warn(_SEARCH_TEST_CASES_DEPRECATION, DeprecationWarning, stacklevel=2)
         if include_metadata:

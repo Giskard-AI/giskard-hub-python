@@ -15,7 +15,7 @@ Types are organized by domain into consolidated modules:
 - evaluation: Evaluation, Metric, ScenarioEvaluation, result params
 - scan: Scan, ScanCategory, ScanProbe types and params
 - prompt_preset: PromptPreset, PromptPresetPreview and params
-- scenario: Scenario (dataset item), ScenarioSearch, comments, params
+- scenario: Scenario (dataset item), comments, params
 - test_case: deprecated aliases of the scenario types
 - scheduled_evaluation: ScheduledEvaluation, FrequencyOption and params
 - playground_chat: PlaygroundChat and params
@@ -297,7 +297,6 @@ from .scenario import (
     BulkMoveScenariosParams as BulkMoveScenariosParams,
     Scenario as Scenario,
     ScenarioBulkDeleteParams as ScenarioBulkDeleteParams,
-    ScenarioSearch as ScenarioSearch,
     ScenarioBulkUpdateParams as ScenarioBulkUpdateParams,
     ScenarioComment as ScenarioComment,
     ScenarioCommentAddParams as ScenarioCommentAddParams,
@@ -637,7 +636,6 @@ __all__ = [
     "PromptPresetPreviewParams",
     # scenario
     "Scenario",
-    "ScenarioSearch",
     "ScenarioReference",
     "ScenarioComment",
     "ScenarioSchemaValidation",

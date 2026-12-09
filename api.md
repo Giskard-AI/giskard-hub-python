@@ -92,7 +92,6 @@ from giskard_hub.types import (
     BulkCreateDatasetScenarios,
     Dataset,
     Scenario,
-    ScenarioSearch,
     TestCase,
     TaskProgress,
     CreditEstimate,
@@ -117,9 +116,9 @@ Methods:
 - <code title="get /v2/datasets/{dataset_id}/tags">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">list_tags</a>(dataset_id) -> List[str]</code>
 - <code title="post /v2/datasets/{dataset_id}/scenarios/bulk">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">bulk_create_scenarios</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>) -> <a href="./src/giskard_hub/types/dataset.py">BulkCreateDatasetScenarios</a></code>
 - <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">list_scenarios</a>(dataset_id) -> List[<a href="./src/giskard_hub/types/scenario.py">Scenario</a>]</code>
-- <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">search_scenarios</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/scenario.py">ScenarioSearch</a>] | Tuple[List[<a href="./src/giskard_hub/types/scenario.py">ScenarioSearch</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code>
+- <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">search_scenarios</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/scenario.py">Scenario</a>] | Tuple[List[<a href="./src/giskard_hub/types/scenario.py">Scenario</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code>
 - <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">list_test_cases</a>(dataset_id) -> List[<a href="./src/giskard_hub/types/test_case.py">TestCase</a>]</code> (deprecated alias of `list_scenarios`)
-- <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">search_test_cases</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/scenario.py">ScenarioSearch</a>] | Tuple[List[<a href="./src/giskard_hub/types/scenario.py">ScenarioSearch</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code> (deprecated alias of `search_scenarios`)
+- <code title="post /v2/datasets/{dataset_id}/scenarios/search">client.datasets.<a href="./src/giskard_hub/resources/datasets.py">search_test_cases</a>(dataset_id, \*\*<a href="src/giskard_hub/types/dataset.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/test_case.py">TestCase</a>] | Tuple[List[<a href="./src/giskard_hub/types/test_case.py">TestCase</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code> (deprecated alias of `search_scenarios`)
 
 # Evaluations
 
