@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Giskard Hub",
-    "version": "v3.2.0rc1-4-g39c62364"
+    "version": "v3.2.0rc1-58-g88fae658"
   },
   "paths": {
     "/v2/agents": {
@@ -648,6 +648,9 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "Uploaded file exceeds the maximum allowed size"
           },
           "422": {
             "description": "Validation Error",
@@ -1583,6 +1586,124 @@
         }
       }
     },
+    "/v2/checks/import/preview": {
+      "post": {
+        "tags": [
+          "v2",
+          "checks"
+        ],
+        "summary": "Preview Check Import",
+        "operationId": "preview_check_import",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_check_import"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_CheckImportPreviewAPIResource_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/checks/import": {
+      "post": {
+        "tags": [
+          "v2",
+          "checks"
+        ],
+        "summary": "Import Checks",
+        "operationId": "import_checks",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_checks"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_list_CheckAPIResource__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v2/checks/{check_id}": {
       "get": {
         "tags": [
@@ -2457,6 +2578,18 @@
             }
           },
           {
+            "name": "summary",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Return lightweight summary rows for list views. Summary rows keep a truncated preview of the first turn's input and output, and blank the later turns, comments, metadata and simulator_config. Checks in summary rows drop override_spec and spec. Fetch the full scenario by id to read or edit those fields.",
+              "default": false,
+              "title": "Summary"
+            },
+            "description": "Return lightweight summary rows for list views. Summary rows keep a truncated preview of the first turn's input and output, and blank the later turns, comments, metadata and simulator_config. Checks in summary rows drop override_spec and spec. Fetch the full scenario by id to read or edit those fields."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -2496,7 +2629,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedAPIResponse_ScenarioAPIResource_"
+                  "$ref": "#/components/schemas/PaginatedAPIResponse_ScenarioSearchAPIResource_"
                 }
               }
             }
@@ -3169,6 +3302,7 @@
           "evaluations"
         ],
         "summary": "Compare Evaluations",
+        "description": "Compare evaluations side by side, with one row per scenario.\n\nLong text fields are previews of at most 500 characters. Use\n'retrieve_evaluation_result' to get one result in full.",
         "operationId": "compare_evaluations",
         "security": [
           {
@@ -4156,7 +4290,7 @@
           "evaluations"
         ],
         "summary": "Search Evaluation Results By Filters",
-        "description": "Search evaluation results with filtering, pagination and sorting.",
+        "description": "Search evaluation results with filtering, pagination and sorting.\n\nLong text fields are previews of at most 500 characters. Use\n'retrieve_evaluation_result' to get one result in full.",
         "operationId": "search_evaluation_results_by_filters",
         "security": [
           {
@@ -5051,7 +5185,7 @@
           "knowledge bases"
         ],
         "summary": "Search Knowledge Base Documents By Filters",
-        "description": "Search and paginate documents in a knowledge base using optional filters.",
+        "description": "Search and paginate documents in a knowledge base using optional filters.\n\nEach document has a `snippet` with only its first 500 characters. Use\n'retrieve_knowledge_base_document' to get the full content.",
         "operationId": "search_knowledge_base_documents_by_filters",
         "security": [
           {
@@ -8826,6 +8960,201 @@
         }
       }
     },
+    "/v2/usage/credits/rates": {
+      "get": {
+        "tags": [
+          "v2",
+          "usage"
+        ],
+        "summary": "Get Credit Rates",
+        "operationId": "get_credit_rates",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_dict_CreditOperation__float__"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/v2/usage/credits/balance-history": {
+      "get": {
+        "tags": [
+          "v2",
+          "usage"
+        ],
+        "summary": "Get Credit Balance History",
+        "operationId": "get_credit_balance_history",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_list_CreditBalancePointAPIResource__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/usage/credits/ledger": {
+      "get": {
+        "tags": [
+          "v2",
+          "usage"
+        ],
+        "summary": "List Credit Ledger",
+        "operationId": "list_credit_ledger",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreditLedgerEntryType"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entry Types"
+            }
+          },
+          {
+            "name": "newest_first",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Newest First"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAPIResponse_CreditLedgerEntryAPIResource_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/usage/credits/ledger/export": {
+      "get": {
+        "tags": [
+          "v2",
+          "usage"
+        ],
+        "summary": "Export Credit Ledger",
+        "description": "Export the credit ledger as a JSON file (attachment), newest operations first.",
+        "operationId": "export_credit_ledger",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
     "/v2/users": {
       "get": {
         "tags": [
@@ -8888,6 +9217,51 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_CurrentUserAPIResource_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "v2",
+          "users"
+        ],
+        "summary": "Update Current User",
+        "operationId": "update_current_user",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCurrentUserRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -15807,6 +16181,18 @@
         ],
         "title": "APIResponse[CheckAPIResource]"
       },
+      "APIResponse_CheckImportPreviewAPIResource_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CheckImportPreviewAPIResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[CheckImportPreviewAPIResource]"
+      },
       "APIResponse_CreditEstimateAPIResource_": {
         "properties": {
           "data": {
@@ -16230,6 +16616,25 @@
         ],
         "title": "APIResponse[dict]"
       },
+      "APIResponse_dict_CreditOperation__float__": {
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/CreditOperation"
+            },
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[dict[CreditOperation, float]]"
+      },
       "APIResponse_list_AgentAPIResource__": {
         "properties": {
           "data": {
@@ -16277,6 +16682,22 @@
           "data"
         ],
         "title": "APIResponse[list[CheckResultAPIResource]]"
+      },
+      "APIResponse_list_CreditBalancePointAPIResource__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CreditBalancePointAPIResource"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[list[CreditBalancePointAPIResource]]"
       },
       "APIResponse_list_DatasetAPIResource__": {
         "properties": {
@@ -17281,6 +17702,20 @@
         ],
         "title": "Body_create_knowledge_base"
       },
+      "Body_import_checks": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_checks"
+      },
       "Body_import_dataset": {
         "properties": {
           "file": {
@@ -17355,6 +17790,20 @@
           "content"
         ],
         "title": "Body_import_red_team_audit"
+      },
+      "Body_preview_check_import": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_check_import"
       },
       "Body_preview_dataset_import": {
         "properties": {
@@ -17499,17 +17948,6 @@
           },
           "dataset": {
             "$ref": "#/components/schemas/DatasetReference"
-          },
-          "source_evaluation": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TestCaseEvaluationReference"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional reference to the evaluation result that created this task (for scenario-fix tasks)"
           }
         },
         "type": "object",
@@ -17586,6 +18024,48 @@
           "spec"
         ],
         "title": "CheckAPIResource"
+      },
+      "CheckImportPreviewAPIResource": {
+        "properties": {
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count"
+          },
+          "compatible": {
+            "type": "boolean",
+            "title": "Compatible"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "error_count": {
+            "type": "integer",
+            "title": "Error Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_count",
+          "compatible",
+          "errors",
+          "error_count"
+        ],
+        "title": "CheckImportPreviewAPIResource"
       },
       "CheckResult": {
         "properties": {
@@ -18903,6 +19383,25 @@
         ],
         "title": "CreateTaskAPIRequest"
       },
+      "CreditBalancePointAPIResource": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "balance": {
+            "type": "number",
+            "title": "Balance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "balance"
+        ],
+        "title": "CreditBalancePointAPIResource"
+      },
       "CreditEstimateAPIResource": {
         "properties": {
           "operation": {
@@ -18932,6 +19431,51 @@
         ],
         "title": "CreditEstimateAPIResource",
         "description": "A credit estimate, in Displayed credits."
+      },
+      "CreditLedgerEntryAPIResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "entry_type": {
+            "$ref": "#/components/schemas/CreditLedgerEntryType"
+          },
+          "operation": {
+            "type": "string",
+            "title": "Operation"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "entry_type",
+          "operation",
+          "amount",
+          "created_at"
+        ],
+        "title": "CreditLedgerEntryAPIResource"
+      },
+      "CreditLedgerEntryType": {
+        "type": "string",
+        "enum": [
+          "seed",
+          "top_up",
+          "debit",
+          "refund",
+          "correction"
+        ],
+        "title": "CreditLedgerEntryType"
       },
       "CreditOperation": {
         "type": "string",
@@ -19009,6 +19553,14 @@
             "type": "string",
             "title": "Name"
           },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
           "email": {
             "type": "string",
             "title": "Email"
@@ -19019,6 +19571,10 @@
             },
             "type": "array",
             "title": "Permissions"
+          },
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin"
           },
           "groups": {
             "items": {
@@ -19032,12 +19588,15 @@
         "required": [
           "id",
           "name",
+          "first_name",
+          "last_name",
           "email",
           "permissions",
+          "is_admin",
           "groups"
         ],
         "title": "CurrentUserAPIResource",
-        "description": "Current authenticated user resolved from a JWT token.\n\nJWT access tokens carry merged effective permissions only (direct + group),\nso `direct_permissions` and `group_permissions` are intentionally omitted\nrather than fabricated from effective claims."
+        "description": "Current authenticated user resolved from a JWT token.\n\nJWT access tokens carry merged effective permissions only (direct + group),\nso `direct_permissions` and `group_permissions` are intentionally omitted\nrather than fabricated from effective claims.\n\n`is_admin` mirrors `UserDetail.is_admin`."
       },
       "DatasetAPIReference": {
         "properties": {
@@ -21699,6 +22258,41 @@
         ],
         "title": "PaginatedAPIResponse[ComparisonRowAPIResource]"
       },
+      "PaginatedAPIResponse_CreditLedgerEntryAPIResource_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CreditLedgerEntryAPIResource"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "included": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "propertyNames": {
+                  "format": "uuid"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/PaginatedMetadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "metadata"
+        ],
+        "title": "PaginatedAPIResponse[CreditLedgerEntryAPIResource]"
+      },
       "PaginatedAPIResponse_KnowledgeBaseDocumentRowAPIResource_": {
         "properties": {
           "data": {
@@ -21734,41 +22328,6 @@
         ],
         "title": "PaginatedAPIResponse[KnowledgeBaseDocumentRowAPIResource]"
       },
-      "PaginatedAPIResponse_ScenarioAPIResource_": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/ScenarioAPIResource"
-            },
-            "type": "array",
-            "title": "Data"
-          },
-          "included": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "propertyNames": {
-                  "format": "uuid"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Included"
-          },
-          "metadata": {
-            "$ref": "#/components/schemas/PaginatedMetadata"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data",
-          "metadata"
-        ],
-        "title": "PaginatedAPIResponse[ScenarioAPIResource]"
-      },
       "PaginatedAPIResponse_ScenarioEvaluationAPIResource_": {
         "properties": {
           "data": {
@@ -21803,6 +22362,41 @@
           "metadata"
         ],
         "title": "PaginatedAPIResponse[ScenarioEvaluationAPIResource]"
+      },
+      "PaginatedAPIResponse_ScenarioSearchAPIResource_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioSearchAPIResource"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "included": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "propertyNames": {
+                  "format": "uuid"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/PaginatedMetadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "metadata"
+        ],
+        "title": "PaginatedAPIResponse[ScenarioSearchAPIResource]"
       },
       "PaginatedMetadata": {
         "properties": {
@@ -24190,6 +24784,84 @@
         "type": "object",
         "title": "ScenarioSchemaValidationAPIResource"
       },
+      "ScenarioSearchAPIResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "dataset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Dataset Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "interactions": {
+            "items": {
+              "$ref": "#/components/schemas/Interaction"
+            },
+            "type": "array",
+            "title": "Interactions"
+          },
+          "comments": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioCommentAPIResource"
+            },
+            "type": "array",
+            "title": "Comments"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TestCaseStatus",
+            "default": "active"
+          },
+          "schema_validation": {
+            "$ref": "#/components/schemas/ScenarioSchemaValidationAPIResource"
+          },
+          "annotations": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Annotations"
+          },
+          "matched_interaction_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Interaction Position",
+            "description": "`position` of the first Interaction (lowest `position`) whose input matches the `search` term, using the same case-insensitive match on the input's whole JSON text as the search filter, keys included: searching `role` matches position 0 on every chat scenario. Null when there is no `search` term or when only the scenario ID or tags matched. Same value with and without `summary`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "dataset_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ScenarioSearchAPIResource",
+        "description": "A scenarios search row, with the Interaction that matched the search term."
+      },
       "ScheduledEvaluationAPIResource": {
         "properties": {
           "id": {
@@ -25348,6 +26020,28 @@
         "type": "object",
         "title": "UpdateCheckAPIRequest"
       },
+      "UpdateCurrentUserRequest": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Last Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first_name",
+          "last_name"
+        ],
+        "title": "UpdateCurrentUserRequest"
+      },
       "UpdateDatasetAPIRequest": {
         "properties": {
           "name": {
@@ -26248,25 +26942,19 @@
       },
       "backend__http__responses__base__Included_list__1": {
         "properties": {
-          "agent": {
+          "latest_runs": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/APIResponse_AgentAPIResource_"
+                "items": {
+                  "$ref": "#/components/schemas/APIResponse_EvaluationAPIResource_"
+                },
+                "type": "array"
               },
               {
                 "type": "null"
               }
-            ]
-          },
-          "knowledge_base": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/APIResponse_KnowledgeBaseAPIResource_"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            ],
+            "title": "Latest Runs"
           }
         },
         "type": "object",
@@ -26289,26 +26977,6 @@
         "title": "Included_list"
       },
       "backend__http__responses__base__Included_list__3": {
-        "properties": {
-          "evaluations": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/APIResponse_EvaluationAPIResource_"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Evaluations"
-          }
-        },
-        "type": "object",
-        "title": "Included_list"
-      },
-      "backend__http__responses__base__Included_list__4": {
         "properties": {
           "agent": {
             "anyOf": [
@@ -26334,9 +27002,9 @@
         "type": "object",
         "title": "Included_list"
       },
-      "backend__http__responses__base__Included_list__5": {
+      "backend__http__responses__base__Included_list__4": {
         "properties": {
-          "latest_runs": {
+          "evaluations": {
             "anyOf": [
               {
                 "items": {
@@ -26348,7 +27016,33 @@
                 "type": "null"
               }
             ],
-            "title": "Latest Runs"
+            "title": "Evaluations"
+          }
+        },
+        "type": "object",
+        "title": "Included_list"
+      },
+      "backend__http__responses__base__Included_list__5": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/APIResponse_AgentAPIResource_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "knowledge_base": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/APIResponse_KnowledgeBaseAPIResource_"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
