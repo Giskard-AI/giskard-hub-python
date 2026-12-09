@@ -20,7 +20,7 @@ Types are organized by domain into consolidated modules:
 - scheduled_evaluation: ScheduledEvaluation, FrequencyOption and params
 - playground_chat: PlaygroundChat and params
 - project: Project and params
-- credit: CreditEstimate, CreditUsageSummary
+- credit: CreditEstimate, CreditUsageSummary, CreditLedgerEntry
 - red_team_audit: RedTeamAudit, RedTeamAuditContent, RedTeamAuditLogs and params
 """
 
@@ -98,6 +98,7 @@ from .check import (
     Check as Check,
     CheckBulkDeleteParams as CheckBulkDeleteParams,
     CheckConfig as CheckConfig,
+    CheckImportParams as CheckImportParams,
     CheckConfigParam as CheckConfigParam,
     CheckCreateParams as CheckCreateParams,
     CheckListParams as CheckListParams,
@@ -357,8 +358,12 @@ from .project import (
 # -- credit ----------------------------------------------------------------
 from .credit import (
     CreditEstimate as CreditEstimate,
+    CreditLedgerEntry as CreditLedgerEntry,
+    CreditLedgerEntryType as CreditLedgerEntryType,
     CreditOperation as CreditOperation,
+    CreditRates as CreditRates,
     CreditUsageSummary as CreditUsageSummary,
+    UsageListCreditLedgerParams as UsageListCreditLedgerParams,
     UsageRetrieveCreditsParams as UsageRetrieveCreditsParams,
 )
 
@@ -522,6 +527,7 @@ __all__ = [
     "CheckCreateParams",
     "CheckUpdateParams",
     "CheckBulkDeleteParams",
+    "CheckImportParams",
     # audit
     "ActionType",
     "Audit",
@@ -680,7 +686,11 @@ __all__ = [
     "CreditOperation",
     "CreditEstimate",
     "CreditUsageSummary",
+    "CreditRates",
+    "CreditLedgerEntryType",
+    "CreditLedgerEntry",
     "UsageRetrieveCreditsParams",
+    "UsageListCreditLedgerParams",
     # red team audit
     "RedTeamAudit",
     "RedTeamAuditContent",

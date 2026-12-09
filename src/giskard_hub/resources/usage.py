@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, List, Tuple, Literal, Optional, overload
 
 import httpx
 
-from .._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
+from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
 from .._utils import maybe_transform, async_maybe_transform
 from .._compat import cached_property
 from .._resource import SyncAPIResource, AsyncAPIResource
@@ -15,8 +15,15 @@ from .._response import (
     async_to_streamed_response_wrapper,
 )
 from .._base_client import make_request_options
-from ..types.common import APIResponse
-from ..types.credit import CreditUsageSummary, UsageRetrieveCreditsParams
+from ..types.common import APIResponse, APIPaginatedMetadata, APIPaginatedResponse
+from ..types.credit import (
+    CreditRates,
+    CreditLedgerEntry,
+    CreditUsageSummary,
+    CreditLedgerEntryType,
+    UsageRetrieveCreditsParams,
+    UsageListCreditLedgerParams,
+)
 
 __all__ = ["UsageResource", "AsyncUsageResource"]
 
@@ -98,6 +105,143 @@ class UsageResource(SyncAPIResource):
 
         return self._unwrap(response)
 
+    def retrieve_rates(
+        self,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> CreditRates:
+        """Retrieve the displayed credit rate for each operation.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        CreditRates
+            Displayed credit cost keyed by operation name.
+        """
+        response = self._get(
+            "/v2/usage/credits/rates",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=APIResponse[Dict[str, float]],
+        )
+
+        return self._unwrap(response)
+
+    @overload
+    def list_ledger(
+        self,
+        *,
+        entry_types: Optional[SequenceNotStr[CreditLedgerEntryType]] | Omit = omit,
+        limit: int | Omit = omit,
+        newest_first: bool | Omit = omit,
+        offset: int | Omit = omit,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+        include_metadata: Literal[False] = False,
+    ) -> List[CreditLedgerEntry]: ...
+
+    @overload
+    def list_ledger(
+        self,
+        *,
+        entry_types: Optional[SequenceNotStr[CreditLedgerEntryType]] | Omit = omit,
+        limit: int | Omit = omit,
+        newest_first: bool | Omit = omit,
+        offset: int | Omit = omit,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+        include_metadata: Literal[True],
+    ) -> Tuple[List[CreditLedgerEntry], APIPaginatedMetadata]: ...
+
+    def list_ledger(
+        self,
+        *,
+        entry_types: Optional[SequenceNotStr[CreditLedgerEntryType]] | Omit = omit,
+        limit: int | Omit = omit,
+        newest_first: bool | Omit = omit,
+        offset: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+        include_metadata: bool = False,
+    ) -> List[CreditLedgerEntry] | Tuple[List[CreditLedgerEntry], APIPaginatedMetadata]:
+        """List credit ledger entries.
+
+        Parameters
+        ----------
+        entry_types : SequenceNotStr[CreditLedgerEntryType] | None | Omit
+            Restrict the ledger to these entry types.
+        limit : int | Omit
+            Maximum number of entries to return.
+        newest_first : bool | Omit
+            When `True`, return the newest entries first.
+            Defaults to `True` on the server when omitted.
+        offset : int | Omit
+            Number of entries to skip.
+        include_metadata : bool
+            If `True`, return a tuple of `(data, metadata)` with pagination info.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        List[CreditLedgerEntry] | Tuple[List[CreditLedgerEntry], APIPaginatedMetadata]
+            Ledger entries, optionally with pagination metadata.
+        """
+        response = self._get(
+            "/v2/usage/credits/ledger",
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "entry_types": entry_types,
+                        "limit": limit,
+                        "newest_first": newest_first,
+                        "offset": offset,
+                    },
+                    UsageListCreditLedgerParams,
+                ),
+            ),
+            cast_to=APIPaginatedResponse[CreditLedgerEntry, None],
+        )
+
+        return self._unwrap_paginated(response, include_metadata)
+
 
 class AsyncUsageResource(AsyncAPIResource):
     @cached_property
@@ -176,6 +320,143 @@ class AsyncUsageResource(AsyncAPIResource):
 
         return self._unwrap(response)
 
+    async def retrieve_rates(
+        self,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> CreditRates:
+        """Retrieve the displayed credit rate for each operation.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        CreditRates
+            Displayed credit cost keyed by operation name.
+        """
+        response = await self._get(
+            "/v2/usage/credits/rates",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=APIResponse[Dict[str, float]],
+        )
+
+        return self._unwrap(response)
+
+    @overload
+    async def list_ledger(
+        self,
+        *,
+        entry_types: Optional[SequenceNotStr[CreditLedgerEntryType]] | Omit = omit,
+        limit: int | Omit = omit,
+        newest_first: bool | Omit = omit,
+        offset: int | Omit = omit,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+        include_metadata: Literal[False] = False,
+    ) -> List[CreditLedgerEntry]: ...
+
+    @overload
+    async def list_ledger(
+        self,
+        *,
+        entry_types: Optional[SequenceNotStr[CreditLedgerEntryType]] | Omit = omit,
+        limit: int | Omit = omit,
+        newest_first: bool | Omit = omit,
+        offset: int | Omit = omit,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+        include_metadata: Literal[True],
+    ) -> Tuple[List[CreditLedgerEntry], APIPaginatedMetadata]: ...
+
+    async def list_ledger(
+        self,
+        *,
+        entry_types: Optional[SequenceNotStr[CreditLedgerEntryType]] | Omit = omit,
+        limit: int | Omit = omit,
+        newest_first: bool | Omit = omit,
+        offset: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+        include_metadata: bool = False,
+    ) -> List[CreditLedgerEntry] | Tuple[List[CreditLedgerEntry], APIPaginatedMetadata]:
+        """List credit ledger entries.
+
+        Parameters
+        ----------
+        entry_types : SequenceNotStr[CreditLedgerEntryType] | None | Omit
+            Restrict the ledger to these entry types.
+        limit : int | Omit
+            Maximum number of entries to return.
+        newest_first : bool | Omit
+            When `True`, return the newest entries first.
+            Defaults to `True` on the server when omitted.
+        offset : int | Omit
+            Number of entries to skip.
+        include_metadata : bool
+            If `True`, return a tuple of `(data, metadata)` with pagination info.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        List[CreditLedgerEntry] | Tuple[List[CreditLedgerEntry], APIPaginatedMetadata]
+            Ledger entries, optionally with pagination metadata.
+        """
+        response = await self._get(
+            "/v2/usage/credits/ledger",
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {
+                        "entry_types": entry_types,
+                        "limit": limit,
+                        "newest_first": newest_first,
+                        "offset": offset,
+                    },
+                    UsageListCreditLedgerParams,
+                ),
+            ),
+            cast_to=APIPaginatedResponse[CreditLedgerEntry, None],
+        )
+
+        return self._unwrap_paginated(response, include_metadata)
+
 
 class UsageResourceWithRawResponse:
     def __init__(self, usage: UsageResource) -> None:
@@ -183,6 +464,12 @@ class UsageResourceWithRawResponse:
 
         self.retrieve_credits = to_raw_response_wrapper(
             usage.retrieve_credits,
+        )
+        self.retrieve_rates = to_raw_response_wrapper(
+            usage.retrieve_rates,
+        )
+        self.list_ledger = to_raw_response_wrapper(
+            usage.list_ledger,
         )
 
 
@@ -193,6 +480,12 @@ class AsyncUsageResourceWithRawResponse:
         self.retrieve_credits = async_to_raw_response_wrapper(
             usage.retrieve_credits,
         )
+        self.retrieve_rates = async_to_raw_response_wrapper(
+            usage.retrieve_rates,
+        )
+        self.list_ledger = async_to_raw_response_wrapper(
+            usage.list_ledger,
+        )
 
 
 class UsageResourceWithStreamingResponse:
@@ -202,6 +495,12 @@ class UsageResourceWithStreamingResponse:
         self.retrieve_credits = to_streamed_response_wrapper(
             usage.retrieve_credits,
         )
+        self.retrieve_rates = to_streamed_response_wrapper(
+            usage.retrieve_rates,
+        )
+        self.list_ledger = to_streamed_response_wrapper(
+            usage.list_ledger,
+        )
 
 
 class AsyncUsageResourceWithStreamingResponse:
@@ -210,4 +509,10 @@ class AsyncUsageResourceWithStreamingResponse:
 
         self.retrieve_credits = async_to_streamed_response_wrapper(
             usage.retrieve_credits,
+        )
+        self.retrieve_rates = async_to_streamed_response_wrapper(
+            usage.retrieve_rates,
+        )
+        self.list_ledger = async_to_streamed_response_wrapper(
+            usage.list_ledger,
         )

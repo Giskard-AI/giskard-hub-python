@@ -223,3 +223,102 @@ def test_task_users_parse_without_email() -> None:
     user = User.model_validate({"id": ID, "name": "Ana"})
     assert user.name == "Ana"
     assert user.email is None
+
+
+CHECK = {
+    "id": ID,
+    "project_id": ID,
+    "identifier": "custom_imported",
+    "name": "Imported",
+    "description": None,
+    "created_at": NOW,
+    "updated_at": NOW,
+    "built_in": False,
+    "source": "project",
+    "spec": {"kind": "string_matching", "expected": "ok"},
+}
+
+LEDGER_ENTRY = {
+    "id": ID,
+    "entry_type": "debit",
+    "operation": "evaluation",
+    "amount": 1.5,
+    "created_at": NOW,
+}
+
+PAGE = {"count": 1, "offset": 0, "limit": 50, "total": 1}
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_checks_upload_sends_file_and_project_query(client: HubClient, respx_mock: MockRouter) -> None:
+    route = respx_mock.post("/v2/checks/import").mock(return_value=httpx.Response(200, json={"data": [CHECK]}))
+
+    imported = client.checks.upload(
+        project_id=ID,
+        file=("checks.json", b"[]", "application/json"),
+    )
+
+    assert imported[0].identifier == "custom_imported"
+    request = route.calls.last.request
+    assert request.url.params["project_id"] == ID
+    assert request.headers["Content-Type"].startswith("multipart/form-data; boundary=")
+    body = request.read()
+    assert b'name="file"; filename="checks.json"' in body
+    assert b"[]" in body
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_credit_rates_and_ledger(client: HubClient, respx_mock: MockRouter) -> None:
+    respx_mock.get("/v2/usage/credits/rates").mock(
+        return_value=httpx.Response(200, json={"data": {"evaluation": 1.0, "scan": 2.5}})
+    )
+    ledger_route = respx_mock.get("/v2/usage/credits/ledger").mock(
+        return_value=httpx.Response(200, json={"data": [LEDGER_ENTRY], "metadata": PAGE})
+    )
+
+    rates = client.usage.retrieve_rates()
+    entries, meta = client.usage.list_ledger(
+        entry_types=("debit", "refund"),
+        newest_first=False,
+        limit=10,
+        offset=0,
+        include_metadata=True,
+    )
+
+    assert rates == {"evaluation": 1.0, "scan": 2.5}
+    assert entries[0].entry_type == "debit"
+    assert entries[0].amount == 1.5
+    assert meta.total == 1
+    params = ledger_route.calls.last.request.url.params
+    assert params.get_list("entry_types") == ["debit", "refund"]
+    assert params["newest_first"] == "false"
+    assert params["limit"] == "10"
+    assert params["offset"] == "0"
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_search_scenarios_keeps_matched_interaction_position(client: HubClient, respx_mock: MockRouter) -> None:
+    route = respx_mock.post(f"/v2/datasets/{ID}/scenarios/search").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "id": ID,
+                        "dataset_id": ID,
+                        "created_at": NOW,
+                        "updated_at": NOW,
+                        "interactions": [],
+                        "matched_interaction_position": 2,
+                    }
+                ],
+                "metadata": PAGE,
+            },
+        )
+    )
+
+    scenarios = client.datasets.search_scenarios(ID, query="hello")
+
+    # Not declared on Scenario (a narrower return type would break callers), but kept as an extra field.
+    assert scenarios[0].to_dict()["matched_interaction_position"] == 2
+    assert json.loads(route.calls.last.request.read())["search"] == "hello"

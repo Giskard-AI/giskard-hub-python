@@ -81,6 +81,7 @@ Methods:
 - <code title="get /v2/checks">client.checks.<a href="./src/giskard_hub/resources/checks.py">list</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> List[<a href="./src/giskard_hub/types/check.py">Check</a>]</code>
 - <code title="delete /v2/checks/{check_id}">client.checks.<a href="./src/giskard_hub/resources/checks.py">delete</a>(check_id) -> None</code>
 - <code title="delete /v2/checks">client.checks.<a href="./src/giskard_hub/resources/checks.py">bulk_delete</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> None</code>
+- <code title="post /v2/checks/import">client.checks.<a href="./src/giskard_hub/resources/checks.py">upload</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> List[<a href="./src/giskard_hub/types/check.py">Check</a>]</code>
 
 # Datasets
 
@@ -531,9 +532,14 @@ Types:
 ```python
 from giskard_hub.types import (
     CreditUsageSummary,
+    CreditRates,
+    CreditLedgerEntry,
+    APIPaginatedMetadata,
 )
 ```
 
 Methods:
 
 - <code title="get /v2/usage/credits">client.usage.<a href="./src/giskard_hub/resources/usage.py">retrieve_credits</a>(\*\*<a href="src/giskard_hub/types/credit.py">params</a>) -> <a href="./src/giskard_hub/types/credit.py">CreditUsageSummary</a></code>
+- <code title="get /v2/usage/credits/rates">client.usage.<a href="./src/giskard_hub/resources/usage.py">retrieve_rates</a>() -> <a href="./src/giskard_hub/types/credit.py">CreditRates</a></code>
+- <code title="get /v2/usage/credits/ledger">client.usage.<a href="./src/giskard_hub/resources/usage.py">list_ledger</a>(\*\*<a href="src/giskard_hub/types/credit.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/credit.py">CreditLedgerEntry</a>] | Tuple[List[<a href="./src/giskard_hub/types/credit.py">CreditLedgerEntry</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code>
