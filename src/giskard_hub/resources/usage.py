@@ -197,12 +197,12 @@ class UsageResource(SyncAPIResource):
         limit : int | Omit
             Maximum number of entries to return.
         newest_first : bool | Omit
-            When true, return the newest entries first.
-            Defaults to true on the server when omitted.
+            When `True`, return the newest entries first.
+            Defaults to `True` on the server when omitted.
         offset : int | Omit
             Number of entries to skip.
         include_metadata : bool
-            If true, return a tuple of `(data, metadata)` with pagination info.
+            If `True`, return a tuple of `(data, metadata)` with pagination info.
 
         Other Parameters
         ----------------
@@ -412,12 +412,12 @@ class AsyncUsageResource(AsyncAPIResource):
         limit : int | Omit
             Maximum number of entries to return.
         newest_first : bool | Omit
-            When true, return the newest entries first.
-            Defaults to true on the server when omitted.
+            When `True`, return the newest entries first.
+            Defaults to `True` on the server when omitted.
         offset : int | Omit
             Number of entries to skip.
         include_metadata : bool
-            If true, return a tuple of `(data, metadata)` with pagination info.
+            If `True`, return a tuple of `(data, metadata)` with pagination info.
 
         Other Parameters
         ----------------
