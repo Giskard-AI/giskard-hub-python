@@ -1132,7 +1132,6 @@ class DatasetsResource(SyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
-        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
@@ -1150,7 +1149,6 @@ class DatasetsResource(SyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
-        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
@@ -1167,7 +1165,6 @@ class DatasetsResource(SyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
-        summary: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -1192,9 +1189,6 @@ class DatasetsResource(SyncAPIResource):
             Maximum number of results to return.
         offset : int
             Number of results to skip.
-        summary : bool | Omit
-            When true, return a compact projection of each scenario. The matched
-            interaction position is included either way.
 
         Other Parameters
         ----------------
@@ -1235,7 +1229,7 @@ class DatasetsResource(SyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
                 query=maybe_transform(
-                    {"limit": limit, "offset": offset, "summary": summary},
+                    {"limit": limit, "offset": offset},
                     DatasetSearchScenariosParams,
                 ),
             ),
@@ -1272,7 +1266,6 @@ class DatasetsResource(SyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
-        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
@@ -1289,7 +1282,6 @@ class DatasetsResource(SyncAPIResource):
                 filters=filters,
                 limit=limit,
                 offset=offset,
-                summary=summary,
                 extra_headers=extra_headers,
                 extra_query=extra_query,
                 extra_body=extra_body,
@@ -1303,7 +1295,6 @@ class DatasetsResource(SyncAPIResource):
             filters=filters,
             limit=limit,
             offset=offset,
-            summary=summary,
             extra_headers=extra_headers,
             extra_query=extra_query,
             extra_body=extra_body,
@@ -2274,7 +2265,6 @@ class AsyncDatasetsResource(AsyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
-        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
@@ -2292,7 +2282,6 @@ class AsyncDatasetsResource(AsyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
-        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
@@ -2309,7 +2298,6 @@ class AsyncDatasetsResource(AsyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
-        summary: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -2334,9 +2322,6 @@ class AsyncDatasetsResource(AsyncAPIResource):
             Maximum number of results to return.
         offset : int
             Number of results to skip.
-        summary : bool | Omit
-            When true, return a compact projection of each scenario. The matched
-            interaction position is included either way.
 
         Other Parameters
         ----------------
@@ -2377,7 +2362,7 @@ class AsyncDatasetsResource(AsyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
                 query=await async_maybe_transform(
-                    {"limit": limit, "offset": offset, "summary": summary},
+                    {"limit": limit, "offset": offset},
                     DatasetSearchScenariosParams,
                 ),
             ),
@@ -2414,7 +2399,6 @@ class AsyncDatasetsResource(AsyncAPIResource):
         filters: Optional[ScenarioFiltersParam] | Omit = omit,
         limit: int | Omit = omit,
         offset: int | Omit = omit,
-        summary: bool | Omit = omit,
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
@@ -2431,7 +2415,6 @@ class AsyncDatasetsResource(AsyncAPIResource):
                 filters=filters,
                 limit=limit,
                 offset=offset,
-                summary=summary,
                 extra_headers=extra_headers,
                 extra_query=extra_query,
                 extra_body=extra_body,
@@ -2445,7 +2428,6 @@ class AsyncDatasetsResource(AsyncAPIResource):
             filters=filters,
             limit=limit,
             offset=offset,
-            summary=summary,
             extra_headers=extra_headers,
             extra_query=extra_query,
             extra_body=extra_body,

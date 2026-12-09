@@ -19,12 +19,10 @@ from ..types.common import APIResponse, APIPaginatedMetadata, APIPaginatedRespon
 from ..types.credit import (
     CreditRates,
     CreditLedgerEntry,
-    CreditBalancePoint,
     CreditUsageSummary,
     CreditLedgerEntryType,
     UsageRetrieveCreditsParams,
     UsageListCreditLedgerParams,
-    UsageRetrieveCreditBalanceHistoryParams,
 )
 
 __all__ = ["UsageResource", "AsyncUsageResource"]
@@ -145,55 +143,6 @@ class UsageResource(SyncAPIResource):
 
         return self._unwrap(response)
 
-    def retrieve_balance_history(
-        self,
-        *,
-        days: int | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[CreditBalancePoint]:
-        """Retrieve the daily credit balance history.
-
-        Parameters
-        ----------
-        days : int | Omit
-            Number of days of history to return, from 1 to 365.
-            Defaults to 30 on the server when omitted.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        List[CreditBalancePoint]
-            One balance point per day.
-        """
-        response = self._get(
-            "/v2/usage/credits/balance-history",
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform({"days": days}, UsageRetrieveCreditBalanceHistoryParams),
-            ),
-            cast_to=APIResponse[List[CreditBalancePoint]],
-        )
-
-        return self._unwrap(response)
-
     @overload
     def list_ledger(
         self,
@@ -292,45 +241,6 @@ class UsageResource(SyncAPIResource):
         )
 
         return self._unwrap_paginated(response, include_metadata)
-
-    def export_ledger(
-        self,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[CreditLedgerEntry]:
-        """Download the credit ledger as a JSON file, newest entries first.
-
-        The response body is a JSON array of ledger entries, not the usual
-        ``{"data": ...}`` envelope.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        List[CreditLedgerEntry]
-            Every ledger entry, newest first.
-        """
-        return self._get(
-            "/v2/usage/credits/ledger/export",
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=List[CreditLedgerEntry],
-        )
 
 
 class AsyncUsageResource(AsyncAPIResource):
@@ -448,55 +358,6 @@ class AsyncUsageResource(AsyncAPIResource):
 
         return self._unwrap(response)
 
-    async def retrieve_balance_history(
-        self,
-        *,
-        days: int | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[CreditBalancePoint]:
-        """Retrieve the daily credit balance history.
-
-        Parameters
-        ----------
-        days : int | Omit
-            Number of days of history to return, from 1 to 365.
-            Defaults to 30 on the server when omitted.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        List[CreditBalancePoint]
-            One balance point per day.
-        """
-        response = await self._get(
-            "/v2/usage/credits/balance-history",
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=await async_maybe_transform({"days": days}, UsageRetrieveCreditBalanceHistoryParams),
-            ),
-            cast_to=APIResponse[List[CreditBalancePoint]],
-        )
-
-        return self._unwrap(response)
-
     @overload
     async def list_ledger(
         self,
@@ -596,45 +457,6 @@ class AsyncUsageResource(AsyncAPIResource):
 
         return self._unwrap_paginated(response, include_metadata)
 
-    async def export_ledger(
-        self,
-        *,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[CreditLedgerEntry]:
-        """Download the credit ledger as a JSON file, newest entries first.
-
-        The response body is a JSON array of ledger entries, not the usual
-        ``{"data": ...}`` envelope.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        List[CreditLedgerEntry]
-            Every ledger entry, newest first.
-        """
-        return await self._get(
-            "/v2/usage/credits/ledger/export",
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=List[CreditLedgerEntry],
-        )
-
 
 class UsageResourceWithRawResponse:
     def __init__(self, usage: UsageResource) -> None:
@@ -646,14 +468,8 @@ class UsageResourceWithRawResponse:
         self.retrieve_rates = to_raw_response_wrapper(
             usage.retrieve_rates,
         )
-        self.retrieve_balance_history = to_raw_response_wrapper(
-            usage.retrieve_balance_history,
-        )
         self.list_ledger = to_raw_response_wrapper(
             usage.list_ledger,
-        )
-        self.export_ledger = to_raw_response_wrapper(
-            usage.export_ledger,
         )
 
 
@@ -667,14 +483,8 @@ class AsyncUsageResourceWithRawResponse:
         self.retrieve_rates = async_to_raw_response_wrapper(
             usage.retrieve_rates,
         )
-        self.retrieve_balance_history = async_to_raw_response_wrapper(
-            usage.retrieve_balance_history,
-        )
         self.list_ledger = async_to_raw_response_wrapper(
             usage.list_ledger,
-        )
-        self.export_ledger = async_to_raw_response_wrapper(
-            usage.export_ledger,
         )
 
 
@@ -688,14 +498,8 @@ class UsageResourceWithStreamingResponse:
         self.retrieve_rates = to_streamed_response_wrapper(
             usage.retrieve_rates,
         )
-        self.retrieve_balance_history = to_streamed_response_wrapper(
-            usage.retrieve_balance_history,
-        )
         self.list_ledger = to_streamed_response_wrapper(
             usage.list_ledger,
-        )
-        self.export_ledger = to_streamed_response_wrapper(
-            usage.export_ledger,
         )
 
 
@@ -709,12 +513,6 @@ class AsyncUsageResourceWithStreamingResponse:
         self.retrieve_rates = async_to_streamed_response_wrapper(
             usage.retrieve_rates,
         )
-        self.retrieve_balance_history = async_to_streamed_response_wrapper(
-            usage.retrieve_balance_history,
-        )
         self.list_ledger = async_to_streamed_response_wrapper(
             usage.list_ledger,
-        )
-        self.export_ledger = async_to_streamed_response_wrapper(
-            usage.export_ledger,
         )

@@ -70,7 +70,6 @@ from giskard_hub.types import (
     SemanticSimilarityParams,
     StringMatchingParams,
     ToxicityParams,
-    CheckImportPreview,
 )
 ```
 
@@ -83,7 +82,6 @@ Methods:
 - <code title="delete /v2/checks/{check_id}">client.checks.<a href="./src/giskard_hub/resources/checks.py">delete</a>(check_id) -> None</code>
 - <code title="delete /v2/checks">client.checks.<a href="./src/giskard_hub/resources/checks.py">bulk_delete</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> None</code>
 - <code title="post /v2/checks/import">client.checks.<a href="./src/giskard_hub/resources/checks.py">import_checks</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> List[<a href="./src/giskard_hub/types/check.py">Check</a>]</code>
-- <code title="post /v2/checks/import/preview">client.checks.<a href="./src/giskard_hub/resources/checks.py">preview_import</a>(\*\*<a href="src/giskard_hub/types/check.py">params</a>) -> <a href="./src/giskard_hub/types/check.py">CheckImportPreview</a></code>
 
 # Datasets
 
@@ -528,20 +526,6 @@ Methods:
 - <code title="get /v2/red-team-audits/{audit_id}/logs">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">retrieve_logs</a>(audit_id, \*\*<a href="src/giskard_hub/types/red_team_audit.py">params</a>) -> <a href="./src/giskard_hub/types/red_team_audit.py">RedTeamAuditLogs</a></code>
 - <code title="post /v2/red-team-audits/estimate">client.red_team_audits.<a href="./src/giskard_hub/resources/red_team_audits.py">estimate</a>(\*\*<a href="src/giskard_hub/types/red_team_audit.py">params</a>) -> <a href="./src/giskard_hub/types/credit.py">CreditEstimate</a></code>
 
-# Users
-
-Types:
-
-```python
-from giskard_hub.types import (
-    CurrentUser,
-)
-```
-
-Methods:
-
-- <code title="patch /v2/users/current">client.users.<a href="./src/giskard_hub/resources/users.py">update</a>(\*\*<a href="src/giskard_hub/types/user.py">params</a>) -> <a href="./src/giskard_hub/types/user.py">CurrentUser</a></code>
-
 # Usage
 
 Types:
@@ -550,7 +534,6 @@ Types:
 from giskard_hub.types import (
     CreditUsageSummary,
     CreditRates,
-    CreditBalancePoint,
     CreditLedgerEntry,
     APIPaginatedMetadata,
 )
@@ -560,6 +543,4 @@ Methods:
 
 - <code title="get /v2/usage/credits">client.usage.<a href="./src/giskard_hub/resources/usage.py">retrieve_credits</a>(\*\*<a href="src/giskard_hub/types/credit.py">params</a>) -> <a href="./src/giskard_hub/types/credit.py">CreditUsageSummary</a></code>
 - <code title="get /v2/usage/credits/rates">client.usage.<a href="./src/giskard_hub/resources/usage.py">retrieve_rates</a>() -> <a href="./src/giskard_hub/types/credit.py">CreditRates</a></code>
-- <code title="get /v2/usage/credits/balance-history">client.usage.<a href="./src/giskard_hub/resources/usage.py">retrieve_balance_history</a>(\*\*<a href="src/giskard_hub/types/credit.py">params</a>) -> List[<a href="./src/giskard_hub/types/credit.py">CreditBalancePoint</a>]</code>
 - <code title="get /v2/usage/credits/ledger">client.usage.<a href="./src/giskard_hub/resources/usage.py">list_ledger</a>(\*\*<a href="src/giskard_hub/types/credit.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/credit.py">CreditLedgerEntry</a>] | Tuple[List[<a href="./src/giskard_hub/types/credit.py">CreditLedgerEntry</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code>
-- <code title="get /v2/usage/credits/ledger/export">client.usage.<a href="./src/giskard_hub/resources/usage.py">export_ledger</a>() -> List[<a href="./src/giskard_hub/types/credit.py">CreditLedgerEntry</a>]</code>

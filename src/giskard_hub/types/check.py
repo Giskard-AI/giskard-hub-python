@@ -85,7 +85,6 @@ __all__ = [
     "CheckUpdateParams",
     "CheckBulkDeleteParams",
     "CheckImportParams",
-    "CheckImportPreview",
     "Interaction",
     "InteractionParam",
     "InteractionCheckConfig",
@@ -565,14 +564,6 @@ class Check(BaseModel):
         if "params" in d:
             return d
         return {**d, "params": _extract_check_params(d)}
-
-
-class CheckImportPreview(BaseModel):
-    row_count: int
-    compatible: bool
-    message: Optional[str] = None
-    errors: List[str]
-    error_count: int
 
 
 class CheckResult(BaseModel):

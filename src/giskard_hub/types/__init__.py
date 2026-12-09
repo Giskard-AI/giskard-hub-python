@@ -4,7 +4,7 @@ Types are organized by domain into consolidated modules:
 
 - common: Generic response wrappers, filter/order helpers, TaskState, TaskProgress
 - chat: ChatMessage, Header and their param variants
-- user: User, UserReference, CurrentUser
+- user: User, UserReference
 - execution: ExecutionError, execution status types
 - agent: Agent, AgentOutput, MinimalAgent and params
 - check: Check, spec, annotations and params
@@ -20,7 +20,7 @@ Types are organized by domain into consolidated modules:
 - scheduled_evaluation: ScheduledEvaluation, FrequencyOption and params
 - playground_chat: PlaygroundChat and params
 - project: Project and params
-- credit: CreditEstimate, CreditUsageSummary, CreditLedgerEntry, CreditBalancePoint
+- credit: CreditEstimate, CreditUsageSummary, CreditLedgerEntry
 - red_team_audit: RedTeamAudit, RedTeamAuditContent, RedTeamAuditLogs and params
 """
 
@@ -52,11 +52,9 @@ from .chat import (
 
 # -- user ------------------------------------------------------------------
 from .user import (
-    CurrentUser as CurrentUser,
     GroupReference as GroupReference,
     User as User,
     UserReference as UserReference,
-    UserUpdateParams as UserUpdateParams,
 )
 
 # -- execution -------------------------------------------------------------
@@ -101,7 +99,6 @@ from .check import (
     CheckBulkDeleteParams as CheckBulkDeleteParams,
     CheckConfig as CheckConfig,
     CheckImportParams as CheckImportParams,
-    CheckImportPreview as CheckImportPreview,
     CheckConfigParam as CheckConfigParam,
     CheckCreateParams as CheckCreateParams,
     CheckListParams as CheckListParams,
@@ -361,7 +358,6 @@ from .project import (
 
 # -- credit ----------------------------------------------------------------
 from .credit import (
-    CreditBalancePoint as CreditBalancePoint,
     CreditEstimate as CreditEstimate,
     CreditLedgerEntry as CreditLedgerEntry,
     CreditLedgerEntryType as CreditLedgerEntryType,
@@ -369,7 +365,6 @@ from .credit import (
     CreditRates as CreditRates,
     CreditUsageSummary as CreditUsageSummary,
     UsageListCreditLedgerParams as UsageListCreditLedgerParams,
-    UsageRetrieveCreditBalanceHistoryParams as UsageRetrieveCreditBalanceHistoryParams,
     UsageRetrieveCreditsParams as UsageRetrieveCreditsParams,
 )
 
@@ -435,8 +430,6 @@ __all__ = [
     "GroupReference",
     "User",
     "UserReference",
-    "CurrentUser",
-    "UserUpdateParams",
     # execution
     "ExecutionError",
     "ExecutionErrorParam",
@@ -536,7 +529,6 @@ __all__ = [
     "CheckUpdateParams",
     "CheckBulkDeleteParams",
     "CheckImportParams",
-    "CheckImportPreview",
     # audit
     "ActionType",
     "Audit",
@@ -697,11 +689,9 @@ __all__ = [
     "CreditEstimate",
     "CreditUsageSummary",
     "CreditRates",
-    "CreditBalancePoint",
     "CreditLedgerEntryType",
     "CreditLedgerEntry",
     "UsageRetrieveCreditsParams",
-    "UsageRetrieveCreditBalanceHistoryParams",
     "UsageListCreditLedgerParams",
     # red team audit
     "RedTeamAudit",

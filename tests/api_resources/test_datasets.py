@@ -573,7 +573,6 @@ class TestDatasets:
             ],
             limit=10,
             offset=0,
-            summary=True,
         )
         assert_matches_type(List[ScenarioSearch], result, path=["response"])
 
@@ -1289,7 +1288,6 @@ class TestAsyncDatasets:
             ],
             limit=10,
             offset=0,
-            summary=True,
         )
         assert_matches_type(List[ScenarioSearch], result, path=["response"])
 

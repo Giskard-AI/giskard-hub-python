@@ -21,7 +21,6 @@ from ..types.check import (
     CheckCreateParams,
     CheckImportParams,
     CheckUpdateParams,
-    CheckImportPreview,
     CheckRetrieveParams,
     CheckBulkDeleteParams,
 )
@@ -490,62 +489,6 @@ class ChecksResource(SyncAPIResource):
 
         return self._unwrap(response)
 
-    def preview_import(
-        self,
-        *,
-        project_id: str,
-        file: FileTypes,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> CheckImportPreview:
-        """Preview a check import without creating the checks.
-
-        Parameters
-        ----------
-        project_id : str
-            Project the file would be imported into.
-        file : FileTypes
-            Check export file to validate.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        CheckImportPreview
-            Whether the file can be imported, with any row errors.
-        """
-        body = deepcopy_minimal({"file": file})
-        files = extract_files(cast(Mapping[str, object], body), paths=[["file"]])
-        extra_headers = {"Content-Type": "multipart/form-data", **(extra_headers or {})}
-        response = self._post(
-            "/v2/checks/import/preview",
-            body=maybe_transform(body, CheckImportParams),
-            files=files,
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform({"project_id": project_id}, CheckImportParams),
-            ),
-            cast_to=APIResponse[CheckImportPreview],
-        )
-
-        return self._unwrap(response)
-
 
 class AsyncChecksResource(AsyncAPIResource):
     @cached_property
@@ -1005,62 +948,6 @@ class AsyncChecksResource(AsyncAPIResource):
 
         return self._unwrap(response)
 
-    async def preview_import(
-        self,
-        *,
-        project_id: str,
-        file: FileTypes,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> CheckImportPreview:
-        """Preview a check import without creating the checks.
-
-        Parameters
-        ----------
-        project_id : str
-            Project the file would be imported into.
-        file : FileTypes
-            Check export file to validate.
-
-        Other Parameters
-        ----------------
-        extra_headers : Headers | None
-            Send extra headers.
-        extra_query : Query | None
-            Add additional query parameters to the request.
-        extra_body : Body | None
-            Add additional JSON properties to the request.
-        timeout : float | httpx.Timeout | None | NotGiven
-            Override the client-level default timeout for this request, in seconds.
-
-        Returns
-        -------
-        CheckImportPreview
-            Whether the file can be imported, with any row errors.
-        """
-        body = deepcopy_minimal({"file": file})
-        files = extract_files(cast(Mapping[str, object], body), paths=[["file"]])
-        extra_headers = {"Content-Type": "multipart/form-data", **(extra_headers or {})}
-        response = await self._post(
-            "/v2/checks/import/preview",
-            body=await async_maybe_transform(body, CheckImportParams),
-            files=files,
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=await async_maybe_transform({"project_id": project_id}, CheckImportParams),
-            ),
-            cast_to=APIResponse[CheckImportPreview],
-        )
-
-        return self._unwrap(response)
-
 
 class ChecksResourceWithRawResponse:
     def __init__(self, checks: ChecksResource) -> None:
@@ -1086,9 +973,6 @@ class ChecksResourceWithRawResponse:
         )
         self.import_checks = to_raw_response_wrapper(
             checks.import_checks,
-        )
-        self.preview_import = to_raw_response_wrapper(
-            checks.preview_import,
         )
 
 
@@ -1117,9 +1001,6 @@ class AsyncChecksResourceWithRawResponse:
         self.import_checks = async_to_raw_response_wrapper(
             checks.import_checks,
         )
-        self.preview_import = async_to_raw_response_wrapper(
-            checks.preview_import,
-        )
 
 
 class ChecksResourceWithStreamingResponse:
@@ -1147,9 +1028,6 @@ class ChecksResourceWithStreamingResponse:
         self.import_checks = to_streamed_response_wrapper(
             checks.import_checks,
         )
-        self.preview_import = to_streamed_response_wrapper(
-            checks.preview_import,
-        )
 
 
 class AsyncChecksResourceWithStreamingResponse:
@@ -1176,7 +1054,4 @@ class AsyncChecksResourceWithStreamingResponse:
         )
         self.import_checks = async_to_streamed_response_wrapper(
             checks.import_checks,
-        )
-        self.preview_import = async_to_streamed_response_wrapper(
-            checks.preview_import,
         )

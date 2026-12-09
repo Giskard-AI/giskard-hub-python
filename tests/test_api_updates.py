@@ -246,17 +246,6 @@ LEDGER_ENTRY = {
     "created_at": NOW,
 }
 
-CURRENT_USER = {
-    "id": ID,
-    "name": "Ada Lovelace",
-    "first_name": "Ada",
-    "last_name": "Lovelace",
-    "email": "ada@example.com",
-    "permissions": ["read"],
-    "is_admin": False,
-    "groups": [{"id": ID, "name": "admins"}],
-}
-
 PAGE = {"count": 1, "offset": 0, "limit": 50, "total": 1}
 
 
@@ -279,46 +268,15 @@ def test_import_checks_sends_file_and_project_query(client: HubClient, respx_moc
 
 
 @pytest.mark.respx(base_url=base_url)
-def test_preview_check_import(client: HubClient, respx_mock: MockRouter) -> None:
-    respx_mock.post("/v2/checks/import/preview").mock(
-        return_value=httpx.Response(
-            200,
-            json={
-                "data": {
-                    "row_count": 2,
-                    "compatible": False,
-                    "message": "1 error",
-                    "errors": ["row 2"],
-                    "error_count": 1,
-                }
-            },
-        )
-    )
-
-    preview = client.checks.preview_import(project_id=ID, file=b"[]")
-
-    assert preview.compatible is False
-    assert preview.errors == ["row 2"]
-    assert preview.error_count == 1
-
-
-@pytest.mark.respx(base_url=base_url)
-def test_credit_rates_balance_history_and_ledger(client: HubClient, respx_mock: MockRouter) -> None:
+def test_credit_rates_and_ledger(client: HubClient, respx_mock: MockRouter) -> None:
     respx_mock.get("/v2/usage/credits/rates").mock(
         return_value=httpx.Response(200, json={"data": {"evaluation": 1.0, "scan": 2.5}})
-    )
-    respx_mock.get("/v2/usage/credits/balance-history").mock(
-        return_value=httpx.Response(200, json={"data": [{"day": "2026-01-01", "balance": 10.0}]})
     )
     ledger_route = respx_mock.get("/v2/usage/credits/ledger").mock(
         return_value=httpx.Response(200, json={"data": [LEDGER_ENTRY], "metadata": PAGE})
     )
-    respx_mock.get("/v2/usage/credits/ledger/export").mock(
-        return_value=httpx.Response(200, json=[LEDGER_ENTRY], headers={"content-type": "application/json"})
-    )
 
     rates = client.usage.retrieve_rates()
-    history = client.usage.retrieve_balance_history(days=7)
     entries, meta = client.usage.list_ledger(
         entry_types=("debit", "refund"),
         newest_first=False,
@@ -326,15 +284,11 @@ def test_credit_rates_balance_history_and_ledger(client: HubClient, respx_mock: 
         offset=0,
         include_metadata=True,
     )
-    exported = client.usage.export_ledger()
 
     assert rates == {"evaluation": 1.0, "scan": 2.5}
-    assert history[0].day.isoformat() == "2026-01-01"
-    assert history[0].balance == 10.0
     assert entries[0].entry_type == "debit"
     assert entries[0].amount == 1.5
     assert meta.total == 1
-    assert exported[0].id == ID
     params = ledger_route.calls.last.request.url.params
     assert params.get_list("entry_types") == ["debit", "refund"]
     assert params["newest_first"] == "false"
@@ -343,20 +297,7 @@ def test_credit_rates_balance_history_and_ledger(client: HubClient, respx_mock: 
 
 
 @pytest.mark.respx(base_url=base_url)
-def test_update_current_user(client: HubClient, respx_mock: MockRouter) -> None:
-    route = respx_mock.patch("/v2/users/current").mock(return_value=httpx.Response(200, json={"data": CURRENT_USER}))
-
-    user = client.users.update(first_name="Ada", last_name="Lovelace")
-
-    assert user.first_name == "Ada"
-    assert user.last_name == "Lovelace"
-    assert user.is_admin is False
-    assert user.groups[0].name == "admins"
-    assert json.loads(route.calls.last.request.read()) == {"first_name": "Ada", "last_name": "Lovelace"}
-
-
-@pytest.mark.respx(base_url=base_url)
-def test_search_scenarios_sends_summary_and_parses_match(client: HubClient, respx_mock: MockRouter) -> None:
+def test_search_scenarios_parses_match(client: HubClient, respx_mock: MockRouter) -> None:
     route = respx_mock.post(f"/v2/datasets/{ID}/scenarios/search").mock(
         return_value=httpx.Response(
             200,
@@ -376,8 +317,7 @@ def test_search_scenarios_sends_summary_and_parses_match(client: HubClient, resp
         )
     )
 
-    scenarios = client.datasets.search_scenarios(ID, summary=True, query="hello")
+    scenarios = client.datasets.search_scenarios(ID, query="hello")
 
     assert scenarios[0].matched_interaction_position == 2
-    assert route.calls.last.request.url.params["summary"] == "true"
     assert json.loads(route.calls.last.request.read())["search"] == "hello"
