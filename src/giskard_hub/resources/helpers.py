@@ -9,9 +9,10 @@ import time
 import asyncio
 import inspect
 import warnings
-from typing import Callable, Optional, Awaitable, Collection, cast
+from typing import Mapping, Callable, Optional, Awaitable, Collection, cast
 from concurrent.futures import ThreadPoolExecutor
 
+from ..lib import agent_proxy
 from .._types import Omit, SequenceNotStr, omit
 from .._models import BaseModel
 from ._display import (
@@ -205,6 +206,54 @@ class HelpersResource(SyncAPIResource):
             )
 
         return self._evaluate_local(agent=agent, dataset_id=dataset_id, name=name, tags=tags)
+
+    def serve_agent(
+        self,
+        agent: str | Mapping[str, agent_proxy.AgentHandler],
+        handler: Optional[agent_proxy.AgentHandler] = None,
+        *,
+        max_concurrency: Optional[int] = None,
+    ) -> None:
+        """Serve websocket agents to the Hub from this process. Blocks until Ctrl-C or a fatal error.
+
+        Create the agent with ``connection_type="websocket"`` first. The SDK opens the connection to the Hub,
+        so the agent needs no public URL. Requires ``pip install "giskard-hub[websocket]"``.
+
+        Parameters
+        ----------
+        agent :
+            An agent id (together with `handler`), or a ``{agent_id: handler}`` mapping. Each agent gets its
+            own socket.
+        handler :
+            A Giskard target, sync (run in a thread) or async. ``inputs`` and ``trace`` are passed by
+            parameter name. `trace` holds the earlier turns as a dict (``{"interactions": [...], ...}``, empty
+            on the first turn); annotate it with ``giskard.checks.Trace`` to get that type instead. Return the
+            outputs (any JSON value), or a ``giskard.checks.Interaction`` to attach `metadata`, which comes
+            back in ``trace["interactions"][-1]["metadata"]`` on the next turn. The handler keeps its own
+            history.
+        max_concurrency :
+            Most requests handled at once per agent. Unlimited by default, but sync handlers still share the
+            default thread pool (a few dozen threads).
+
+        Raises
+        ------
+        AgentProxyAuthenticationError, AgentProxyPermissionError, AgentProxyConflictError, AgentProxyError
+            For an invalid key, a missing permission, an agent already connected elsewhere, or any other
+            refused handshake (4xx except 408 and 429). Dropped connections are retried with backoff.
+        """
+        try:
+            asyncio.run(
+                agent_proxy.serve(
+                    self._client.base_url,
+                    self._client.api_key,
+                    agent,
+                    handler,
+                    max_concurrency,
+                    agent_proxy.tls_context(self._client._client),
+                )
+            )
+        except KeyboardInterrupt:
+            pass
 
     def print_metrics(self, entity: PrintMetricsEntity) -> None:
         """Print metrics for an evaluation or scan result to the console.
@@ -452,6 +501,26 @@ class AsyncHelpersResource(AsyncAPIResource):
             )
 
         return await self._evaluate_local(agent=agent, dataset_id=dataset_id, name=name, tags=tags)
+
+    async def serve_agent(
+        self,
+        agent: str | Mapping[str, agent_proxy.AgentHandler],
+        handler: Optional[agent_proxy.AgentHandler] = None,
+        *,
+        max_concurrency: Optional[int] = None,
+    ) -> None:
+        """Serve websocket agents to the Hub. Runs until cancelled or a fatal error.
+
+        Async version of `HelpersResource.serve_agent`, with the same arguments and errors.
+        """
+        await agent_proxy.serve(
+            self._client.base_url,
+            self._client.api_key,
+            agent,
+            handler,
+            max_concurrency,
+            agent_proxy.tls_context(self._client._client),
+        )
 
     async def print_metrics(self, entity: PrintMetricsEntity) -> None:
         """Print metrics for an evaluation or scan result to the console (async).
