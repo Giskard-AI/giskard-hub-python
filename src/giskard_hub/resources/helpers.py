@@ -266,7 +266,11 @@ class HelpersResource(SyncAPIResource):
 
         skipped = 0
         for entry in entries:
-            scenario = entry.scenario
+            # The results search only returns scenario summaries (long strings are truncated),
+            # so the full scenario sent to the agent must be fetched per result.
+            scenario = self._client.evaluations.results.retrieve(
+                entry.id, evaluation_id=evaluation.id, include=["scenario"]
+            ).scenario
             if not isinstance(scenario, Scenario):
                 raise TypeError("Expected `scenario` to be a full Scenario for local evaluation")
 
@@ -515,7 +519,13 @@ class AsyncHelpersResource(AsyncAPIResource):
         )
 
         async def _process_entry(entry: ScenarioEvaluation) -> bool:
-            scenario = entry.scenario
+            # The results search only returns scenario summaries (long strings are truncated),
+            # so the full scenario sent to the agent must be fetched per result.
+            scenario = (
+                await self._client.evaluations.results.retrieve(
+                    entry.id, evaluation_id=evaluation.id, include=["scenario"]
+                )
+            ).scenario
             if not isinstance(scenario, Scenario):
                 raise TypeError("Expected `scenario` to be a full Scenario for local evaluation")
 
