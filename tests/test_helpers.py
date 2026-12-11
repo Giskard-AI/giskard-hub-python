@@ -1,8 +1,14 @@
+import os
+import json
+import contextlib
 from types import SimpleNamespace
-from typing import Any, List, Iterable
+from typing import Any, Dict, List, Iterable
 
+import httpx
 import pytest
+from respx import Route, MockRouter
 
+from giskard_hub import HubClient, AsyncHubClient
 from giskard_hub.types.chat import ChatMessage
 from giskard_hub.types.common import TaskState
 from giskard_hub.types.scenario import Scenario
@@ -299,6 +305,11 @@ class DummyEvaluations:
                 assert evaluation_id == outer.local_eval.id  # type: ignore[union-attr]
                 return outer.entries
 
+            def retrieve(self, result_id: str, *, evaluation_id: str, include: List[str]) -> Any:
+                assert "scenario" in include
+                assert evaluation_id == outer.local_eval.id  # type: ignore[union-attr]
+                return next(entry for entry in outer.entries if entry.id == result_id)
+
             def submit_local_output(
                 self,
                 *,
@@ -345,6 +356,11 @@ class AsyncDummyEvaluations:
                 assert "scenario" in include
                 assert evaluation_id == outer.local_eval.id  # type: ignore[union-attr]
                 return outer.entries
+
+            async def retrieve(self, result_id: str, *, evaluation_id: str, include: List[str]) -> Any:
+                assert "scenario" in include
+                assert evaluation_id == outer.local_eval.id  # type: ignore[union-attr]
+                return next(entry for entry in outer.entries if entry.id == result_id)
 
             async def submit_local_output(
                 self,
@@ -723,3 +739,156 @@ async def test_evaluate_local_skips_multi_interaction_scenarios_async() -> None:
     assert by_id["res-single"]["error"] is None
     assert by_id["res-multi"]["agent_output"] is None
     assert "3 interactions" in by_id["res-multi"]["error"]
+
+
+# ---------------------------------------------------------------------------
+# local evaluate over mocked HTTP (results search returns summaries)
+# ---------------------------------------------------------------------------
+
+base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
+
+_NOW = "2026-01-01T00:00:00Z"
+_FULL_MESSAGE = ("Please summarise the following long document. " * 50)[:2000]
+# The results search endpoint returns summaries: strings over 500 characters are cut and end with "…".
+_SUMMARY_MESSAGE = _FULL_MESSAGE[:500] + "…"
+
+_LOCAL_EVAL_CASES = [
+    pytest.param([1], 1, id="long_message_not_truncated"),
+    pytest.param([2], 0, id="multi_interaction_still_skipped"),
+    pytest.param([1, 3, 1], 2, id="mixed_entries_one_retrieve_each"),
+]
+
+
+def _scenario_payload(result_id: str, interaction_count: int, content: str) -> Dict[str, Any]:
+    return {
+        "id": f"scenario-{result_id}",
+        "dataset_id": "d",
+        "created_at": _NOW,
+        "updated_at": _NOW,
+        "interactions": [
+            {"position": i, "input": {"messages": [{"role": "user", "content": content}]}}
+            for i in range(interaction_count)
+        ],
+    }
+
+
+def _result_payload(result_id: str) -> Dict[str, Any]:
+    return {
+        "id": result_id,
+        "created_at": _NOW,
+        "updated_at": _NOW,
+        "evaluation_id": "e",
+        "results": [],
+        "state": "running",
+        "scenario": {"id": f"scenario-{result_id}"},
+        "hidden": False,
+    }
+
+
+def _mock_local_evaluation(respx_mock: MockRouter, interaction_counts: List[int]) -> Dict[str, Dict[str, Route]]:
+    """Mock the Hub API of a local evaluation and return the retrieve and submit routes by result id."""
+    entries = {f"r{i}": n for i, n in enumerate(interaction_counts)}
+    evaluation: Dict[str, Any] = {
+        "id": "e",
+        "name": "local",
+        "agent": {"id": "a", "name": "agent_fn"},
+        "dataset": {"id": "d", "name": "Dataset"},
+        "local": True,
+        "status": {"state": "running", "current": 0, "total": len(entries)},
+        "metrics": [],
+        "tags": [],
+        "failure_categories": {},
+        "project_id": "p",
+        "created_at": _NOW,
+        "updated_at": _NOW,
+    }
+    respx_mock.post("/v2/evaluations/create-local").mock(return_value=httpx.Response(200, json={"data": evaluation}))
+    respx_mock.post("/v2/evaluations/e/results/search").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": [_result_payload(rid) for rid in entries],
+                "included": {
+                    rid: {"scenario": {"data": _scenario_payload(rid, n, _SUMMARY_MESSAGE)}}
+                    for rid, n in entries.items()
+                },
+                "metadata": {"total": len(entries), "offset": 0, "count": len(entries), "limit": 100},
+            },
+        )
+    )
+    routes: Dict[str, Dict[str, Route]] = {"retrieve": {}, "submit": {}}
+    for rid, n in entries.items():
+        routes["retrieve"][rid] = respx_mock.get(f"/v2/evaluations/e/results/{rid}").mock(
+            return_value=httpx.Response(
+                200,
+                json={
+                    "data": _result_payload(rid),
+                    "included": {rid: {"scenario": {"data": _scenario_payload(rid, n, _FULL_MESSAGE)}}},
+                },
+            )
+        )
+        routes["submit"][rid] = respx_mock.post(f"/v2/evaluations/e/results/{rid}/submit-local-output").mock(
+            return_value=httpx.Response(200, json={"data": _result_payload(rid)})
+        )
+    return routes
+
+
+def _skip_warning(interaction_counts: List[int], expected_agent_calls: int) -> Any:
+    skipped = len(interaction_counts) - expected_agent_calls
+    if not skipped:
+        return contextlib.nullcontext()
+    return pytest.warns(UserWarning, match=f"{skipped} of {len(interaction_counts)} scenarios were skipped")
+
+
+def _assert_local_evaluation(
+    routes: Dict[str, Dict[str, Route]],
+    interaction_counts: List[int],
+    agent_calls: List[List[str]],
+    expected_agent_calls: int,
+) -> None:
+    assert agent_calls == [[_FULL_MESSAGE]] * expected_agent_calls
+    for i, n in enumerate(interaction_counts):
+        retrieve = routes["retrieve"][f"r{i}"]
+        assert retrieve.call_count == 1
+        assert retrieve.calls.last.request.url.params.get_list("include") == ["scenario"]
+        body = json.loads(routes["submit"][f"r{i}"].calls.last.request.content)
+        if n == 1:
+            assert body["output"]["response"]["content"] == "ok"
+        else:
+            assert f"{n} interactions" in body["error"]
+
+
+@pytest.mark.respx(base_url=base_url)
+@pytest.mark.parametrize(("interaction_counts", "expected_agent_calls"), _LOCAL_EVAL_CASES)
+def test_evaluate_local_sends_full_scenario_to_agent(
+    respx_mock: MockRouter, client: HubClient, interaction_counts: List[int], expected_agent_calls: int
+) -> None:
+    routes = _mock_local_evaluation(respx_mock, interaction_counts)
+    agent_calls: List[List[str]] = []
+
+    def agent_fn(msgs: List[ChatMessage]) -> str:
+        agent_calls.append([m.content for m in msgs])
+        return "ok"
+
+    with _skip_warning(interaction_counts, expected_agent_calls):
+        client.helpers.evaluate(agent=agent_fn, dataset="d")
+
+    _assert_local_evaluation(routes, interaction_counts, agent_calls, expected_agent_calls)
+
+
+@pytest.mark.respx(base_url=base_url)
+@pytest.mark.parametrize(("interaction_counts", "expected_agent_calls"), _LOCAL_EVAL_CASES)
+async def test_evaluate_local_sends_full_scenario_to_agent_async(
+    respx_mock: MockRouter, async_client: AsyncHubClient, interaction_counts: List[int], expected_agent_calls: int
+) -> None:
+    routes = _mock_local_evaluation(respx_mock, interaction_counts)
+    agent_calls: List[List[str]] = []
+
+    async def agent_fn(msgs: List[ChatMessage]) -> str:
+        agent_calls.append([m.content for m in msgs])
+        return "ok"
+
+    with _skip_warning(interaction_counts, expected_agent_calls):
+        await async_client.helpers.evaluate(agent=agent_fn, dataset="d")
+
+    _assert_local_evaluation(routes, interaction_counts, agent_calls, expected_agent_calls)
