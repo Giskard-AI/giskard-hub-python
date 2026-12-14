@@ -91,9 +91,11 @@ from giskard_hub.type import ChatMessage
 
 hub = HubClient()
 
+
 def my_agent(messages: list[ChatMessage]) -> str:
     # Your agent logic here
     return "Hello from my agent"
+
 
 evaluation = hub.helpers.evaluate(
     agent=my_agent,
@@ -104,6 +106,67 @@ evaluation = hub.helpers.evaluate(
 completed = hub.helpers.wait_for_completion(evaluation)
 hub.helpers.print_metrics(completed)
 ```
+
+### Connect an agent with a websocket
+
+If your agent can't expose a public URL, create it with `connection_type="websocket"` and serve it from
+your own process. The SDK opens the connection to the Hub, so there is no inbound port to open. It works
+behind a firewall or on a laptop.
+
+```bash
+pip install "giskard-hub[websocket]"
+```
+
+```python
+from giskard_hub import HubClient
+
+hub = HubClient()
+
+agent = hub.agents.create(
+    name="My agent",
+    project_id="project-id",
+    supported_languages=["en"],
+    connection_type="websocket",
+)
+
+
+def handler(inputs, trace):
+    # `trace["interactions"]` holds the earlier turns. It is empty on the first one.
+    return f"echo {inputs}"
+
+
+hub.helpers.serve_agent(agent.id, handler)  # blocks until you press Ctrl-C
+```
+
+The handler is a [Giskard](https://github.com/Giskard-AI/giskard-oss) target. It can be sync (it runs in a
+thread) or async.
+
+- **Arguments.** `inputs` and `trace` are passed by parameter name, so `handler(inputs)`,
+  `handler(trace)` and keyword-only parameters all work. Any other required parameter is an error.
+- **`trace` type.** By default `trace` is a plain dict. Annotate it with `giskard.checks.Trace` (or a
+  subclass) to get that type instead. If you reuse a giskard-checks target that reads `trace.interactions`,
+  add the annotation.
+- **Return value.** Return the outputs, which can be any JSON value. A tuple counts as the outputs, as in a
+  Giskard target. To attach `metadata`, return a `giskard.checks.Interaction`. The metadata comes back in
+  `trace["interactions"][-1]["metadata"]` on the next turn, which is where you can keep a conversation id.
+- **History.** Websocket agents have no bindings, so your handler keeps its own history.
+
+`serve_agent` also takes a `{agent_id: handler}` mapping (one socket per agent) and a `max_concurrency`
+argument. Sync handlers share Python's default thread pool, which has a few dozen threads, so prefer an
+async handler if many slow requests can overlap. With `AsyncHubClient`, use
+`await hub.helpers.serve_agent(...)`. Use the async version in a notebook too, because the sync one can't
+run inside an existing event loop.
+
+If the connection drops, the SDK retries with a growing delay. These errors stop it instead (all in
+`giskard_hub.lib.agent_proxy`):
+
+- `AgentProxyAuthenticationError`: the API key is invalid.
+- `AgentProxyPermissionError`: the key can't serve this agent, or the agent isn't a websocket agent.
+- `AgentProxyConflictError`: the agent is already connected somewhere else.
+- `AgentProxyError`: any other refused connection, such as an unknown agent id.
+
+The websocket ignores the client's `http_client` settings (proxy, custom CA, `Host` override). Set
+`HTTPS_PROXY` or `SSL_CERT_FILE` in the environment instead.
 
 ## Async usage
 
@@ -335,10 +398,10 @@ In an API response, a field may be explicitly `null`, or missing entirely; in ei
 
 ```py
 if response.my_field is None:
-  if 'my_field' not in response.model_fields_set:
-    print('Got json like {}, without a "my_field" key present at all.')
-  else:
-    print('Got json like {"my_field": null}.')
+    if "my_field" not in response.model_fields_set:
+        print('Got json like {}, without a "my_field" key present at all.')
+    else:
+        print('Got json like {"my_field": null}.')
 ```
 
 ### Accessing raw response data (e.g. headers)
@@ -350,7 +413,7 @@ from giskard_hub import HubClient
 
 client = HubClient()
 response = client.projects.with_raw_response.list()
-print(response.headers.get('X-My-Header'))
+print(response.headers.get("X-My-Header"))
 
 projects = response.parse()  # get the object that `projects.list()` would have returned
 print(projects)
@@ -446,8 +509,8 @@ By default the library closes underlying HTTP connections whenever the client is
 from giskard_hub import HubClient
 
 with HubClient() as client:
-  # make requests here
-  ...
+    # make requests here
+    ...
 
 # HTTP client is now closed
 ```
@@ -472,6 +535,7 @@ You can determine the version that is being used at runtime with:
 
 ```py
 import giskard_hub
+
 print(giskard_hub.__version__)
 ```
 

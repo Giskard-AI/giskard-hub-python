@@ -65,7 +65,8 @@ class Agent(BaseModel):
     project_id: str
     supported_languages: list[str]
     updated_at: datetime
-    url: str
+    url: Optional[str] = None
+    connection_type: Literal["http", "websocket"] = "http"
     auto_bindings: Optional[List[AutoBinding]] = None
     input_schema: Optional[Dict[str, Any]] = None
     output_schema: Optional[Dict[str, Any]] = None
@@ -206,7 +207,8 @@ class AgentCreateParams(TypedDict, total=False):
     name: Required[str]
     project_id: Required[str]
     supported_languages: Required[SequenceNotStr[str]]
-    url: Required[str]
+    url: Optional[str]
+    connection_type: Literal["http", "websocket"]
     description: Optional[str]
     auto_bindings: Optional[Iterable[AutoBindingParam]]
     input_schema: Optional[Dict[str, Any]]
@@ -219,6 +221,7 @@ class AgentUpdateParams(TypedDict, total=False):
     name: Optional[str]
     supported_languages: Optional[SequenceNotStr[str]]
     url: Optional[str]
+    connection_type: Literal["http", "websocket"]
     auto_bindings: Optional[Iterable[AutoBindingParam]]
     input_schema: Optional[Dict[str, Any]]
     output_schema: Optional[Dict[str, Any]]
