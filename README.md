@@ -91,9 +91,11 @@ from giskard_hub.type import ChatMessage
 
 hub = HubClient()
 
+
 def my_agent(messages: list[ChatMessage]) -> str:
     # Your agent logic here
     return "Hello from my agent"
+
 
 evaluation = hub.helpers.evaluate(
     agent=my_agent,
@@ -396,10 +398,10 @@ In an API response, a field may be explicitly `null`, or missing entirely; in ei
 
 ```py
 if response.my_field is None:
-  if 'my_field' not in response.model_fields_set:
-    print('Got json like {}, without a "my_field" key present at all.')
-  else:
-    print('Got json like {"my_field": null}.')
+    if "my_field" not in response.model_fields_set:
+        print('Got json like {}, without a "my_field" key present at all.')
+    else:
+        print('Got json like {"my_field": null}.')
 ```
 
 ### Accessing raw response data (e.g. headers)
@@ -411,7 +413,7 @@ from giskard_hub import HubClient
 
 client = HubClient()
 response = client.projects.with_raw_response.list()
-print(response.headers.get('X-My-Header'))
+print(response.headers.get("X-My-Header"))
 
 projects = response.parse()  # get the object that `projects.list()` would have returned
 print(projects)
@@ -507,8 +509,8 @@ By default the library closes underlying HTTP connections whenever the client is
 from giskard_hub import HubClient
 
 with HubClient() as client:
-  # make requests here
-  ...
+    # make requests here
+    ...
 
 # HTTP client is now closed
 ```
@@ -533,6 +535,7 @@ You can determine the version that is being used at runtime with:
 
 ```py
 import giskard_hub
+
 print(giskard_hub.__version__)
 ```
 
