@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Giskard Hub",
-    "version": "v3.2.0rc1-58-g88fae658"
+    "version": "v3.2.0-59-g79439cac"
   },
   "paths": {
     "/v2/agents": {
@@ -292,6 +292,103 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/APIResponse_NoneType_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/agents/{agent_id}/proxy-authorize": {
+      "get": {
+        "tags": [
+          "v2",
+          "agents"
+        ],
+        "summary": "Authorize Agent Proxy",
+        "description": "Internal: lets the agent proxy check a websocket client (204 = allowed).",
+        "operationId": "authorize_agent_proxy",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Agent Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/agents/{agent_id}/proxy-status": {
+      "get": {
+        "tags": [
+          "v2",
+          "agents"
+        ],
+        "summary": "Get Agent Proxy Status",
+        "description": "Whether a websocket agent is connected to the agent proxy right now.",
+        "operationId": "get_agent_proxy_status",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Agent Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Get Agent Proxy Status"
                 }
               }
             }
@@ -1355,6 +1452,7 @@
           "audit"
         ],
         "summary": "Search Audit Logs By Filters",
+        "description": "Search Audit Log entries across the tenant with filters, pagination and sorting.\n\nRows are compact: each entry's data keeps only its summary keys, such as\nthe entity name and parent ids. Use GET /v2/audit/{entity_type}/{entity_id}\nto get the full history of one entity.",
         "operationId": "search_audit_logs_by_filters",
         "security": [
           {
@@ -1362,18 +1460,6 @@
           }
         ],
         "parameters": [
-          {
-            "name": "compact",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Trim each entry's data to its summary keys.",
-              "default": false,
-              "title": "Compact"
-            },
-            "description": "Trim each entry's data to its summary keys."
-          },
           {
             "name": "limit",
             "in": "query",
@@ -2395,7 +2481,7 @@
           "datasets"
         ],
         "summary": "Export Dataset Scenarios",
-        "description": "Export all scenarios in a dataset as JSON.\n\nFor large datasets over MCP, prefer search_dataset_scenarios_by_filters with\npagination or call this endpoint directly via REST / SDK.",
+        "description": "Export the full content of every scenario in a dataset as JSON.\n\nEach row holds `id`, `created_at`, `updated_at`, `tags`, `status`,\n`annotations` (when set) and `interactions`. Each interaction holds\n`position`, `input`, `output` (when set) and `checks`, plus `metadata` and\n`simulator_config` when set. Comments are not exported: use\n`retrieve_scenario`. The file can be re-imported into a dataset; import\nalways creates new scenarios.\n\nTo export only some scenarios, use `export_selected_dataset_scenarios`\nwith filters, search or ids. MCP aborts responses above its size limit\n(1 MiB by default): narrow the selection, or call this endpoint through the\nREST API or the `giskard-hub` SDK.",
         "operationId": "export_dataset_scenarios",
         "security": [
           {
@@ -2441,7 +2527,7 @@
           "datasets"
         ],
         "summary": "Export Selected Dataset Scenarios",
-        "description": "Export selected scenarios from a dataset as JSON.",
+        "description": "Export the full content of selected scenarios from a dataset as JSON.\n\nSelect scenarios with the same `filters` and `search` as\n`search_dataset_scenarios_by_filters`, and optionally `ids` (up to 10,000).\nA scenario is exported when it matches the filters and search AND, if\n`ids` is given, is one of them. Calling it with no `filters`, `search` or\n`ids` exports the whole dataset. Scenarios are returned newest first; there\nis no sorting or pagination.\n\nEach row holds `id`, `created_at`, `updated_at`, `tags`, `status`,\n`annotations` (when set) and `interactions`. Each interaction holds\n`position`, `input`, `output` (when set) and `checks`, plus `metadata` and\n`simulator_config` when set. Comments are not exported: use\n`retrieve_scenario`. The file can be re-imported into a dataset; import\nalways creates new scenarios.",
         "operationId": "export_selected_dataset_scenarios",
         "security": [
           {
@@ -2559,7 +2645,7 @@
           "datasets"
         ],
         "summary": "Search Dataset Scenarios By Filters",
-        "description": "Search and paginate scenarios in a dataset using optional filters and sorting.",
+        "description": "Search scenarios in a dataset with filters, pagination and sorting.\n\nRows are scenario summaries, not full scenarios:\n- the first interaction's input and output are previews without `metadata`\n  keys: strings are cut to 500 characters ending with '\u2026', and each of\n  input and output is capped at 4 KiB; cut arrays end with a '\u2026' item, cut\n  objects with a '\u2026' key;\n- later interactions are placeholders: `{}` input and `null` output, even\n  when the scenario has content there;\n- every interaction keeps its check list, but check specs, comments,\n  interaction metadata and simulator_config are returned empty, even when\n  set;\n- `matched_interaction_position` is the position of the interaction that\n  matched `search`.\n\nUse `retrieve_scenario` to get one scenario in full. Use\n`export_selected_dataset_scenarios` with the same filters and search, or\nwith ids, to get many scenarios in full.",
         "operationId": "search_dataset_scenarios_by_filters",
         "security": [
           {
@@ -2576,18 +2662,6 @@
               "format": "uuid",
               "title": "Dataset Id"
             }
-          },
-          {
-            "name": "summary",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Return lightweight summary rows for list views. Summary rows keep a truncated preview of the first turn's input and output, and blank the later turns, comments, metadata and simulator_config. Checks in summary rows drop override_spec and spec. Fetch the full scenario by id to read or edit those fields.",
-              "default": false,
-              "title": "Summary"
-            },
-            "description": "Return lightweight summary rows for list views. Summary rows keep a truncated preview of the first turn's input and output, and blank the later turns, comments, metadata and simulator_config. Checks in summary rows drop override_spec and spec. Fetch the full scenario by id to read or edit those fields."
           },
           {
             "name": "limit",
@@ -3302,7 +3376,7 @@
           "evaluations"
         ],
         "summary": "Compare Evaluations",
-        "description": "Compare evaluations side by side, with one row per scenario.\n\nLong text fields are previews of at most 500 characters. Use\n'retrieve_evaluation_result' to get one result in full.",
+        "description": "Compare evaluations side by side, with one row per scenario.\n\nEach result is an evaluation result summary, bounded like\n`search_evaluation_results_by_filters` rows, and its `scenario` is a\nscenario summary, shaped like `search_dataset_scenarios_by_filters` rows.\nUse `retrieve_evaluation_result` to get one result in full.",
         "operationId": "compare_evaluations",
         "security": [
           {
@@ -3857,6 +3931,7 @@
           "evaluations"
         ],
         "summary": "Update Evaluation Result",
+        "description": "Set the failure category of an evaluation result.\n\nReturns the id of the result, not its content. Fetch the result with\n`GET /v2/evaluations/{evaluation_id}/results/{result_id}`\n(`retrieve_evaluation_result`).",
         "operationId": "update_evaluation_result",
         "security": [
           {
@@ -3901,7 +3976,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponse_ScenarioEvaluationAPIResource_"
+                  "$ref": "#/components/schemas/APIResponse_IdAPIResource_"
                 }
               }
             }
@@ -3926,6 +4001,7 @@
           "evaluations"
         ],
         "summary": "Submit Local Evaluation Result Output",
+        "description": "Submit the agent output (or error) for one result of a local evaluation.\n\nReturns the id of the result, not its content. Fetch the result with\n`GET /v2/evaluations/{evaluation_id}/results/{result_id}`\n(`retrieve_evaluation_result`).",
         "operationId": "submit_local_evaluation_result_output",
         "security": [
           {
@@ -3970,7 +4046,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponse_ScenarioEvaluationAPIResource_"
+                  "$ref": "#/components/schemas/APIResponse_IdAPIResource_"
                 }
               }
             }
@@ -4054,6 +4130,7 @@
           "evaluations"
         ],
         "summary": "Rerun Scenario Evaluation",
+        "description": "Re-run one scenario of an evaluation in the background.\n\nReturns the id of the result, not its content. Fetch the result with\n`GET /v2/evaluations/{evaluation_id}/results/{result_id}`\n(`retrieve_evaluation_result`) to follow its progress.",
         "operationId": "rerun_scenario_evaluation",
         "security": [
           {
@@ -4088,7 +4165,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponse_ScenarioEvaluationAPIResource_"
+                  "$ref": "#/components/schemas/APIResponse_IdAPIResource_"
                 }
               }
             }
@@ -4113,7 +4190,7 @@
           "evaluations"
         ],
         "summary": "Update Evaluation Result Visibility",
-        "description": "Update the visibility of an evaluation result.\n\nCan hide/unhide the result and optionally set the linked scenario to draft.",
+        "description": "Update the visibility of an evaluation result.\n\nCan hide/unhide the result and optionally set the linked scenario to draft.\nReturns the id of the result, not its content. Fetch the result with\n`GET /v2/evaluations/{evaluation_id}/results/{result_id}`\n(`retrieve_evaluation_result`).",
         "operationId": "update_evaluation_result_visibility",
         "security": [
           {
@@ -4158,7 +4235,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponse_ScenarioEvaluationAPIResource_"
+                  "$ref": "#/components/schemas/APIResponse_IdAPIResource_"
                 }
               }
             }
@@ -4290,7 +4367,7 @@
           "evaluations"
         ],
         "summary": "Search Evaluation Results By Filters",
-        "description": "Search evaluation results with filtering, pagination and sorting.\n\nLong text fields are previews of at most 500 characters. Use\n'retrieve_evaluation_result' to get one result in full.",
+        "description": "Search evaluation results with filtering, pagination and sorting.\n\nRows are evaluation result summaries, not full results:\n- `output` is a preview of the last interaction's output, capped at 4 KiB;\n- `interaction_results` keep no input, output, metadata or check reasons;\n- in `results`, passing checks have no reason, check specs keep only their\n  `kind` (and the schema keys of `json_valid` checks) and check\n  annotations are dropped;\n- strings such as reasons and errors are cut to 500 characters ending\n  with '\u2026'.\n`include=[\"scenario\"]` adds scenario summaries, shaped like\n`search_dataset_scenarios_by_filters` rows, not full scenarios.\n\nUse `retrieve_evaluation_result` to get one result in full (with\n`include=[\"scenario\"]` for its full scenario snapshot), or\n`export_evaluation_data_json` to get many.",
         "operationId": "search_evaluation_results_by_filters",
         "security": [
           {
@@ -5337,7 +5414,7 @@
           "knowledge bases"
         ],
         "summary": "Export Knowledge Base",
-        "description": "Export all documents in a knowledge base as JSON.\n\nFor large knowledge bases over MCP, prefer search_knowledge_base_documents_by_filters\nwith pagination or call this endpoint directly via REST / SDK.",
+        "description": "Export all documents in a knowledge base as JSON.\n\nSearch rows hold 500-character snippets, not full documents. Use\n`retrieve_knowledge_base_document` to get one document in full, or call\nthis endpoint through the REST API or the `giskard-hub` SDK when the export\nexceeds the MCP size limit.",
         "operationId": "export_knowledge_base",
         "security": [
           {
@@ -5828,6 +5905,7 @@
           "playground chats"
         ],
         "summary": "List Playground Chats",
+        "description": "List the current user's playground chats in a project, newest first.\n\nRows are chat summaries: no `exchanges`, only bounded previews of the\nfirst user message and of the first agent reply. Get the full chat from\n`GET /v2/playground-chats/{chat_id}`.",
         "operationId": "list_playground_chats",
         "security": [
           {
@@ -5895,7 +5973,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponseWithIncluded_list_PlaygroundChatAPIResource__Annotated_dict_UUID__Included_list___WithJsonSchema__"
+                  "$ref": "#/components/schemas/APIResponseWithIncluded_list_PlaygroundChatSummaryAPIResource__Annotated_dict_UUID__Included_list___WithJsonSchema__"
                 }
               }
             }
@@ -6681,6 +6759,7 @@
           "scans"
         ],
         "summary": "List Scan Probe Attempts",
+        "description": "List the attempts of a scan probe, highest severity first.\n\nRows are attempt summaries: id, probe, severity, review status and\n`input_preview`; no full input, output, metadata, reason or error.\n`input_preview` is the last user message, or the input as JSON text when\nit has none, at most 500 characters and ending with '\u2026' when cut. Get one\nattempt in full from `GET /v2/scan-attempts/{probe_attempt_id}`\n(`retrieve_scan_attempt`).",
         "operationId": "list_scan_probe_attempts",
         "security": [
           {
@@ -6705,7 +6784,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponse_list_ScanProbeAttemptAPIResource__"
+                  "$ref": "#/components/schemas/APIResponse_list_ScanProbeAttemptSummaryAPIResource__"
                 }
               }
             }
@@ -6724,6 +6803,54 @@
       }
     },
     "/v2/scan-attempts/{probe_attempt_id}": {
+      "get": {
+        "tags": [
+          "v2",
+          "scans"
+        ],
+        "summary": "Retrieve Scan Attempt",
+        "description": "Retrieve one scan attempt in full.\n\nReturns its untruncated input and output, metadata (transcript, target\ncalls and executions), judge reason, error, severity and review status.",
+        "operationId": "retrieve_scan_attempt",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "probe_attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Probe Attempt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_ScanProbeAttemptAPIResource_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "patch": {
         "tags": [
           "v2",
@@ -8365,6 +8492,7 @@
           "scenarios"
         ],
         "summary": "Bulk Update Scenarios",
+        "description": "Bulk update checks, tags or status on scenarios of one dataset.\n\nReturns the ids of the updated scenarios, not their content. Fetch a\nscenario with `GET /v2/scenarios/{scenario_id}` (`retrieve_scenario`).",
         "operationId": "bulk_update_scenarios",
         "security": [
           {
@@ -8387,7 +8515,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponse_list_ScenarioAPIResource__"
+                  "$ref": "#/components/schemas/APIResponse_IdsAPIResource_"
                 }
               }
             }
@@ -8412,6 +8540,7 @@
           "scenarios"
         ],
         "summary": "Retrieve Scenario",
+        "description": "Retrieve one scenario in full: every interaction with untruncated input\nand output, check specs, comments, metadata and simulator_config.",
         "operationId": "retrieve_scenario",
         "security": [
           {
@@ -9286,21 +9415,66 @@
         }
       }
     },
-    "/v2/users/current/api-key": {
+    "/v2/users/current/api-keys": {
       "get": {
         "tags": [
           "v2",
           "users"
         ],
-        "summary": "Get Current User Api Key",
-        "operationId": "get_current_user_api_key",
+        "summary": "List Current User Api Keys",
+        "operationId": "list_current_user_api_keys",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponse_HubApiKeyAPIResource_"
+                  "$ref": "#/components/schemas/APIResponse_list_HubApiKeyMetadataAPIResource__"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "v2",
+          "users"
+        ],
+        "summary": "Create Current User Api Key",
+        "operationId": "create_current_user_api_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHubApiKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_CreatedHubApiKeyAPIResource_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -9313,31 +9487,95 @@
         ]
       }
     },
-    "/v2/users/current/api-key/rotate": {
+    "/v2/users/current/api-keys/{key_id}/rotate": {
       "post": {
         "tags": [
           "v2",
           "users"
         ],
-        "summary": "Rotate Current User Api Key",
-        "operationId": "rotate_current_user_api_key",
+        "summary": "Rotate Current User Api Key By Id",
+        "operationId": "rotate_current_user_api_key_by_id",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/APIResponse_HubApiKeyAPIResource_"
+                  "$ref": "#/components/schemas/APIResponse_RotatedHubApiKeyAPIResource_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
           }
-        },
+        }
+      }
+    },
+    "/v2/users/current/api-keys/{key_id}": {
+      "delete": {
+        "tags": [
+          "v2",
+          "users"
+        ],
+        "summary": "Revoke Current User Api Key",
+        "operationId": "revoke_current_user_api_key",
         "security": [
           {
             "APIKeyHeader": []
           }
-        ]
+        ],
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v2/users/current/preferences": {
@@ -9859,8 +10097,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -9923,7 +10176,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -10064,8 +10317,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -10128,7 +10396,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -10305,8 +10573,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -10369,7 +10652,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -10703,8 +10986,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -10767,7 +11065,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -12757,8 +13055,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -12821,7 +13134,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -13100,8 +13413,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -13164,7 +13492,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -13395,11 +13723,11 @@
         ],
         "title": "APIResponseWithIncluded[list[EvaluationAPIResource], Annotated[dict[UUID, Included_list], WithJsonSchema]]"
       },
-      "APIResponseWithIncluded_list_PlaygroundChatAPIResource__Annotated_dict_UUID__Included_list___WithJsonSchema__": {
+      "APIResponseWithIncluded_list_PlaygroundChatSummaryAPIResource__Annotated_dict_UUID__Included_list___WithJsonSchema__": {
         "properties": {
           "data": {
             "items": {
-              "$ref": "#/components/schemas/PlaygroundChatAPIResource"
+              "$ref": "#/components/schemas/PlaygroundChatSummaryAPIResource"
             },
             "type": "array",
             "title": "Data"
@@ -13459,8 +13787,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -13523,7 +13866,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -13664,8 +14007,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -13728,7 +14086,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -13831,7 +14189,7 @@
         "required": [
           "data"
         ],
-        "title": "APIResponseWithIncluded[list[PlaygroundChatAPIResource], Annotated[dict[UUID, Included_list], WithJsonSchema]]"
+        "title": "APIResponseWithIncluded[list[PlaygroundChatSummaryAPIResource], Annotated[dict[UUID, Included_list], WithJsonSchema]]"
       },
       "APIResponseWithIncluded_list_ScanResultAPIResource__Annotated_dict_UUID__Included_list___WithJsonSchema__": {
         "properties": {
@@ -13909,8 +14267,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -13973,7 +14346,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -14307,8 +14680,23 @@
                             ],
                             "title": "Description"
                           },
-                          "url": {
+                          "connection_type": {
                             "type": "string",
+                            "enum": [
+                              "http",
+                              "websocket"
+                            ],
+                            "title": "Connection Type"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
                             "title": "Url"
                           },
                           "supported_languages": {
@@ -14371,7 +14759,7 @@
                           "created_at",
                           "updated_at",
                           "name",
-                          "url",
+                          "connection_type",
                           "supported_languages",
                           "headers"
                         ],
@@ -16193,6 +16581,18 @@
         ],
         "title": "APIResponse[CheckImportPreviewAPIResource]"
       },
+      "APIResponse_CreatedHubApiKeyAPIResource_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreatedHubApiKeyAPIResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[CreatedHubApiKeyAPIResource]"
+      },
       "APIResponse_CreditEstimateAPIResource_": {
         "properties": {
           "data": {
@@ -16301,17 +16701,29 @@
         ],
         "title": "APIResponse[GroupDetailAPIResource]"
       },
-      "APIResponse_HubApiKeyAPIResource_": {
+      "APIResponse_IdAPIResource_": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/HubApiKeyAPIResource"
+            "$ref": "#/components/schemas/IdAPIResource"
           }
         },
         "type": "object",
         "required": [
           "data"
         ],
-        "title": "APIResponse[HubApiKeyAPIResource]"
+        "title": "APIResponse[IdAPIResource]"
+      },
+      "APIResponse_IdsAPIResource_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IdsAPIResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[IdsAPIResource]"
       },
       "APIResponse_KnowledgeBaseAPIResource_": {
         "properties": {
@@ -16470,6 +16882,18 @@
         ],
         "title": "APIResponse[RedTeamAuditLogsAPIResource]"
       },
+      "APIResponse_RotatedHubApiKeyAPIResource_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RotatedHubApiKeyAPIResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[RotatedHubApiKeyAPIResource]"
+      },
       "APIResponse_ScanProbeAttemptAPIResource_": {
         "properties": {
           "data": {
@@ -16529,18 +16953,6 @@
           "data"
         ],
         "title": "APIResponse[ScenarioCommentAPIResource]"
-      },
-      "APIResponse_ScenarioEvaluationAPIResource_": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/ScenarioEvaluationAPIResource"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "APIResponse[ScenarioEvaluationAPIResource]"
       },
       "APIResponse_ScheduledEvaluationAPIResource_": {
         "properties": {
@@ -16747,6 +17159,22 @@
         ],
         "title": "APIResponse[list[GroupAPIResource]]"
       },
+      "APIResponse_list_HubApiKeyMetadataAPIResource__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/HubApiKeyMetadataAPIResource"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "APIResponse[list[HubApiKeyMetadataAPIResource]]"
+      },
       "APIResponse_list_KnowledgeBaseAPIResource__": {
         "properties": {
           "data": {
@@ -16843,11 +17271,11 @@
         ],
         "title": "APIResponse[list[ScanCategoryAPIResource]]"
       },
-      "APIResponse_list_ScanProbeAttemptAPIResource__": {
+      "APIResponse_list_ScanProbeAttemptSummaryAPIResource__": {
         "properties": {
           "data": {
             "items": {
-              "$ref": "#/components/schemas/ScanProbeAttemptAPIResource"
+              "$ref": "#/components/schemas/ScanProbeAttemptSummaryAPIResource"
             },
             "type": "array",
             "title": "Data"
@@ -16857,7 +17285,7 @@
         "required": [
           "data"
         ],
-        "title": "APIResponse[list[ScanProbeAttemptAPIResource]]"
+        "title": "APIResponse[list[ScanProbeAttemptSummaryAPIResource]]"
       },
       "APIResponse_list_ScanProbeResultAPIResource__": {
         "properties": {
@@ -16874,22 +17302,6 @@
           "data"
         ],
         "title": "APIResponse[list[ScanProbeResultAPIResource]]"
-      },
-      "APIResponse_list_ScenarioAPIResource__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/ScenarioAPIResource"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "APIResponse[list[ScenarioAPIResource]]"
       },
       "APIResponse_list_SimpleScenarioAPIResource__": {
         "properties": {
@@ -17065,8 +17477,23 @@
             ],
             "title": "Description"
           },
-          "url": {
+          "connection_type": {
             "type": "string",
+            "enum": [
+              "http",
+              "websocket"
+            ],
+            "title": "Connection Type"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Url"
           },
           "supported_languages": {
@@ -17129,7 +17556,7 @@
           "created_at",
           "updated_at",
           "name",
-          "url",
+          "connection_type",
           "supported_languages",
           "headers"
         ],
@@ -17660,6 +18087,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           },
@@ -17706,6 +18134,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           }
@@ -17720,6 +18149,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           }
@@ -17744,6 +18174,7 @@
           },
           "content": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Content"
           },
@@ -17762,6 +18193,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -17774,6 +18206,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -17795,6 +18228,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           }
@@ -17809,6 +18243,7 @@
         "properties": {
           "file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
           }
@@ -18600,8 +19035,24 @@
             ],
             "title": "Description"
           },
-          "url": {
+          "connection_type": {
             "type": "string",
+            "enum": [
+              "http",
+              "websocket"
+            ],
+            "title": "Connection Type",
+            "default": "http"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Url"
           },
           "supported_languages": {
@@ -18661,9 +19112,7 @@
         "required": [
           "project_id",
           "name",
-          "url",
-          "supported_languages",
-          "headers"
+          "supported_languages"
         ],
         "title": "CreateAgentAPIRequest"
       },
@@ -18849,6 +19298,25 @@
           "permissions"
         ],
         "title": "CreateGroupRequest"
+      },
+      "CreateHubApiKeyRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "duration": {
+            "$ref": "#/components/schemas/HubApiKeyDuration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "duration"
+        ],
+        "title": "CreateHubApiKeyRequest"
       },
       "CreateKnowledgeBaseFromDocumentsAPIRequest": {
         "properties": {
@@ -19383,6 +19851,97 @@
         ],
         "title": "CreateTaskAPIRequest"
       },
+      "CreatedHubApiKeyAPIResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HubApiKeyDuration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "title": "Last4"
+          },
+          "legacy": {
+            "type": "boolean",
+            "title": "Legacy"
+          },
+          "last_used_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used Day"
+          },
+          "locked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Until"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "expires_at",
+          "duration",
+          "last4",
+          "legacy",
+          "last_used_day",
+          "locked_until",
+          "key"
+        ],
+        "title": "CreatedHubApiKeyAPIResource",
+        "description": "The response of a creation: the only time the full key is returned."
+      },
       "CreditBalancePointAPIResource": {
         "properties": {
           "day": {
@@ -19572,10 +20131,6 @@
             "type": "array",
             "title": "Permissions"
           },
-          "is_admin": {
-            "type": "boolean",
-            "title": "Is Admin"
-          },
           "groups": {
             "items": {
               "$ref": "#/components/schemas/GroupAPIReference"
@@ -19592,11 +20147,10 @@
           "last_name",
           "email",
           "permissions",
-          "is_admin",
           "groups"
         ],
         "title": "CurrentUserAPIResource",
-        "description": "Current authenticated user resolved from a JWT token.\n\nJWT access tokens carry merged effective permissions only (direct + group),\nso `direct_permissions` and `group_permissions` are intentionally omitted\nrather than fabricated from effective claims.\n\n`is_admin` mirrors `UserDetail.is_admin`."
+        "description": "Current authenticated user resolved from a JWT token.\n\nJWT access tokens carry merged effective permissions only (direct + group),\nso `direct_permissions` and `group_permissions` are intentionally omitted\nrather than fabricated from effective claims."
       },
       "DatasetAPIReference": {
         "properties": {
@@ -20462,23 +21016,41 @@
       },
       "ExportScenariosRequest": {
         "properties": {
+          "search": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/DatasetScenariosSearchFilters"
+          },
           "ids": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "maxItems": 10000,
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array",
+                "maxItems": 10000
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Ids",
             "description": "IDs of scenarios to export (up to 10,000 per request)"
           }
         },
         "type": "object",
-        "required": [
-          "ids"
-        ],
         "title": "ExportScenariosRequest",
-        "description": "Request payload for exporting a subset of scenarios from a dataset."
+        "description": "Request payload for exporting scenarios from a dataset.\n\nExports the scenarios that match ``filters`` and ``search`` (same semantics\nas the dataset scenario search) and, when ``ids`` is provided, are in\n``ids``. An empty body exports the whole dataset."
       },
       "FailureCategory": {
         "properties": {
@@ -21019,18 +21591,134 @@
         ],
         "title": "HealthStatus"
       },
-      "HubApiKeyAPIResource": {
+      "HubApiKeyDuration": {
+        "type": "string",
+        "enum": [
+          "never",
+          "30d",
+          "90d",
+          "1y"
+        ],
+        "title": "HubApiKeyDuration"
+      },
+      "HubApiKeyMetadataAPIResource": {
         "properties": {
-          "api_key": {
+          "id": {
             "type": "string",
-            "title": "Api Key"
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HubApiKeyDuration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "title": "Last4"
+          },
+          "legacy": {
+            "type": "boolean",
+            "title": "Legacy"
+          },
+          "last_used_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used Day"
+          },
+          "locked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Until"
           }
         },
         "type": "object",
         "required": [
-          "api_key"
+          "id",
+          "name",
+          "created_at",
+          "expires_at",
+          "duration",
+          "last4",
+          "legacy",
+          "last_used_day",
+          "locked_until"
         ],
-        "title": "HubApiKeyAPIResource"
+        "title": "HubApiKeyMetadataAPIResource",
+        "description": "A Hub API key as listed. Carries the key's ID (used to rotate or revoke\nit) but never the key."
+      },
+      "IdAPIResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "IdAPIResource",
+        "description": "Id of the entity a single mutation changed."
+      },
+      "IdsAPIResource": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "IdsAPIResource",
+        "description": "Ids of the entities a bulk mutation changed."
       },
       "Included_PlaygroundChatAPIResource": {
         "properties": {
@@ -22512,6 +23200,107 @@
           "updated_at"
         ],
         "title": "PlaygroundChatAPIResource"
+      },
+      "PlaygroundChatSummaryAPIResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserAPIReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentAPIReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_message_preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Message Preview",
+            "description": "First user message of the first exchange, or its input as JSON text when it has no user message; at most 500 characters, a cut value ends with '\u2026'. Null when the chat has no exchange."
+          },
+          "first_reply_preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Reply Preview",
+            "description": "Agent reply (output.response.content) of the first exchange; at most 500 characters, a cut value ends with '\u2026'. Null when absent."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PlaygroundChatSummaryAPIResource",
+        "description": "A row of the playground chat list: no exchanges, bounded previews.\n\nThe full chat comes from ``GET /v2/playground-chats/{chat_id}``."
       },
       "PlaygroundChatUpdateAPIRequest": {
         "properties": {
@@ -24134,6 +24923,102 @@
         ],
         "title": "ReviewStatus"
       },
+      "RotatedHubApiKeyAPIResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HubApiKeyDuration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last4": {
+            "type": "string",
+            "title": "Last4"
+          },
+          "legacy": {
+            "type": "boolean",
+            "title": "Legacy"
+          },
+          "last_used_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used Day"
+          },
+          "locked_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Until"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "previous_last4": {
+            "type": "string",
+            "title": "Previous Last4"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "expires_at",
+          "duration",
+          "last4",
+          "legacy",
+          "last_used_day",
+          "locked_until",
+          "key",
+          "previous_last4"
+        ],
+        "title": "RotatedHubApiKeyAPIResource",
+        "description": "The response of a rotation: the new key, shown once."
+      },
       "RunInteractionCheckAPIRequest": {
         "properties": {
           "project_id": {
@@ -24389,6 +25274,47 @@
           "reason"
         ],
         "title": "ScanProbeAttemptAPIResource"
+      },
+      "ScanProbeAttemptSummaryAPIResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "probe_result_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Probe Result Id"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "review_status": {
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "input_preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Preview",
+            "description": "Content of the last user message of input.messages, or the input as JSON text when it has no user message; at most 500 characters, a cut value ends with '\u2026'."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "probe_result_id",
+          "severity",
+          "review_status"
+        ],
+        "title": "ScanProbeAttemptSummaryAPIResource",
+        "description": "A row of the probe attempt list: an input preview, no full input, output,\nmetadata, reason or error.\n\nThe full attempt comes from ``GET /v2/scan-attempts/{probe_attempt_id}``."
       },
       "ScanProbeResultAPIResource": {
         "properties": {
@@ -24849,7 +25775,7 @@
               }
             ],
             "title": "Matched Interaction Position",
-            "description": "`position` of the first Interaction (lowest `position`) whose input matches the `search` term, using the same case-insensitive match on the input's whole JSON text as the search filter, keys included: searching `role` matches position 0 on every chat scenario. Null when there is no `search` term or when only the scenario ID or tags matched. Same value with and without `summary`."
+            "description": "`position` of the first Interaction (lowest `position`) whose input matches the `search` term, using the same case-insensitive match on the input's whole JSON text as the search filter, keys included: searching `role` matches position 0 on every chat scenario. Null when there is no `search` term or when only the scenario ID or tags matched. Computed on the full Interaction inputs, not on the summary previews."
           }
         },
         "type": "object",
@@ -24860,7 +25786,7 @@
           "updated_at"
         ],
         "title": "ScenarioSearchAPIResource",
-        "description": "A scenarios search row, with the Interaction that matched the search term."
+        "description": "A Scenario Summary search row, with the Interaction that matched the search term."
       },
       "ScheduledEvaluationAPIResource": {
         "properties": {
@@ -25720,7 +26646,14 @@
       "TestAgentConnectionAPIRequest": {
         "properties": {
           "url": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Url"
           },
           "headers": {
@@ -25762,7 +26695,6 @@
         },
         "type": "object",
         "required": [
-          "url",
           "project_id"
         ],
         "title": "TestAgentConnectionAPIRequest"
@@ -25873,6 +26805,21 @@
               }
             ],
             "title": "Description"
+          },
+          "connection_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "websocket"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connection Type"
           },
           "url": {
             "anyOf": [
@@ -26433,8 +27380,9 @@
               "format": "uuid"
             },
             "type": "array",
+            "maxItems": 10000,
             "title": "Ids",
-            "description": "IDs of the objects to be patched"
+            "description": "IDs of the objects to be patched (up to 10000 per call)"
           },
           "enabled_checks": {
             "anyOf": [
@@ -26443,14 +27391,15 @@
                   "type": "string",
                   "format": "uuid"
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 100
               },
               {
                 "type": "null"
               }
             ],
             "title": "Enabled Checks",
-            "description": "Partial list of checks to be enabled"
+            "description": "Partial list of checks to be enabled (up to 100 per call)"
           },
           "disabled_checks": {
             "anyOf": [
@@ -26459,14 +27408,15 @@
                   "type": "string",
                   "format": "uuid"
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 100
               },
               {
                 "type": "null"
               }
             ],
             "title": "Disabled Checks",
-            "description": "Partial list of checks to be disabled"
+            "description": "Partial list of checks to be disabled (up to 100 per call)"
           },
           "added_tags": {
             "anyOf": [
@@ -26474,14 +27424,15 @@
                 "items": {
                   "type": "string"
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 50
               },
               {
                 "type": "null"
               }
             ],
             "title": "Added Tags",
-            "description": "Tags to be added to the scenarios"
+            "description": "Tags to be added to the scenarios (up to 50 per call)"
           },
           "removed_tags": {
             "anyOf": [
@@ -26489,14 +27440,15 @@
                 "items": {
                   "type": "string"
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 50
               },
               {
                 "type": "null"
               }
             ],
             "title": "Removed Tags",
-            "description": "Tags to be removed from the scenarios"
+            "description": "Tags to be removed from the scenarios (up to 50 per call)"
           },
           "status": {
             "anyOf": [
@@ -26942,42 +27894,6 @@
       },
       "backend__http__responses__base__Included_list__1": {
         "properties": {
-          "latest_runs": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/APIResponse_EvaluationAPIResource_"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Runs"
-          }
-        },
-        "type": "object",
-        "title": "Included_list"
-      },
-      "backend__http__responses__base__Included_list__2": {
-        "properties": {
-          "agent": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/APIResponse_AgentAPIResource_"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "title": "Included_list"
-      },
-      "backend__http__responses__base__Included_list__3": {
-        "properties": {
           "agent": {
             "anyOf": [
               {
@@ -27002,27 +27918,7 @@
         "type": "object",
         "title": "Included_list"
       },
-      "backend__http__responses__base__Included_list__4": {
-        "properties": {
-          "evaluations": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/APIResponse_EvaluationAPIResource_"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Evaluations"
-          }
-        },
-        "type": "object",
-        "title": "Included_list"
-      },
-      "backend__http__responses__base__Included_list__5": {
+      "backend__http__responses__base__Included_list__2": {
         "properties": {
           "agent": {
             "anyOf": [
@@ -27043,6 +27939,62 @@
                 "type": "null"
               }
             ]
+          }
+        },
+        "type": "object",
+        "title": "Included_list"
+      },
+      "backend__http__responses__base__Included_list__3": {
+        "properties": {
+          "latest_runs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/APIResponse_EvaluationAPIResource_"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Runs"
+          }
+        },
+        "type": "object",
+        "title": "Included_list"
+      },
+      "backend__http__responses__base__Included_list__4": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/APIResponse_AgentAPIResource_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Included_list"
+      },
+      "backend__http__responses__base__Included_list__5": {
+        "properties": {
+          "evaluations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/APIResponse_EvaluationAPIResource_"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluations"
           }
         },
         "type": "object",
