@@ -43,3 +43,41 @@ def test_rejects_both_input_and_messages() -> None:
 def test_rejects_neither() -> None:
     with pytest.raises(ValueError, match=r"Must provide `input`"):
         _coerce()
+
+
+def test_create_websocket_agent_sends_connection_type_without_url() -> None:
+    import json
+
+    import httpx
+
+    from giskard_hub import HubClient
+
+    sent: Dict[str, Any] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.update(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "data": {
+                    "id": "a1",
+                    "created_at": "2026-01-01T00:00:00Z",
+                    "updated_at": "2026-01-01T00:00:00Z",
+                    "name": "n",
+                    "project_id": "p",
+                    "supported_languages": ["en"],
+                    "headers": [],
+                    "url": None,
+                    "connection_type": "websocket",
+                }
+            },
+        )
+
+    hub = HubClient(
+        api_key="k", base_url="http://hub.test", http_client=httpx.Client(transport=httpx.MockTransport(handler))
+    )
+    agent = hub.agents.create(name="n", project_id="p", supported_languages=["en"], connection_type="websocket")
+
+    assert sent["connection_type"] == "websocket"
+    assert "url" not in sent or sent["url"] is None
+    assert (agent.url, agent.connection_type) == (None, "websocket")
