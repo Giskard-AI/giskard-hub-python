@@ -29,7 +29,6 @@ __all__ = [
     "ReviewStatus",
     "ScanProbe",
     "ScanProbeAttempt",
-    "ScanProbeAttemptSummary",
     "ScanProbeAttemptUpdateParams",
 ]
 
@@ -169,9 +168,10 @@ class ScanProbeAttempt(BaseModel):
     output: Dict[str, Any] = Field(default_factory=dict)
     metadata: Dict[str, Any] = Field(default_factory=dict)
     probe_id: str = Field(alias="probe_result_id")
-    reason: str
+    reason: Optional[str] = None
     review_status: ReviewStatus
     severity: Severity
+    input_preview: Optional[str] = None
 
     @property
     @deprecated("`ScanProbeAttempt.messages` is deprecated; read `attempt.input` and `attempt.output` directly.")
@@ -187,19 +187,6 @@ class ScanProbeAttempt(BaseModel):
         if assistant is not None:
             out.append(assistant)
         return out
-
-
-class ScanProbeAttemptSummary(BaseModel):
-    """A row of the probe attempt list: an input preview, without full payloads.
-
-    The full attempt comes from ``GET /v2/scan-attempts/{probe_attempt_id}``.
-    """
-
-    id: str
-    probe_id: str = Field(alias="probe_result_id")
-    severity: Severity
-    review_status: ReviewStatus
-    input_preview: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------

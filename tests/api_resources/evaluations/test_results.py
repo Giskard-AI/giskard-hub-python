@@ -9,7 +9,7 @@ import pytest
 
 from giskard_hub import HubClient, AsyncHubClient
 from tests.utils import assert_matches_type
-from giskard_hub.types import Id, CreditEstimate, APIPaginatedMetadata
+from giskard_hub.types import CreditEstimate, APIPaginatedMetadata
 from giskard_hub.types.evaluation import ScenarioEvaluation
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
@@ -93,7 +93,7 @@ class TestResults:
             result_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             evaluation_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -107,7 +107,7 @@ class TestResults:
                 "title": "title",
             },
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -120,7 +120,7 @@ class TestResults:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = response.parse()
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -133,7 +133,7 @@ class TestResults:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = response.parse()
-            assert_matches_type(Id, result, path=["response"])
+            assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -220,7 +220,7 @@ class TestResults:
             result_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             evaluation_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -234,7 +234,7 @@ class TestResults:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = response.parse()
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -248,7 +248,7 @@ class TestResults:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = response.parse()
-            assert_matches_type(Id, result, path=["response"])
+            assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -281,7 +281,7 @@ class TestResults:
             result_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             evaluation_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -302,7 +302,7 @@ class TestResults:
                 "metadata": {"foo": "bar"},
             },
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -315,7 +315,7 @@ class TestResults:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = response.parse()
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -328,7 +328,7 @@ class TestResults:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = response.parse()
-            assert_matches_type(Id, result, path=["response"])
+            assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -428,7 +428,7 @@ class TestResults:
             evaluation_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             hidden=False,
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -442,7 +442,7 @@ class TestResults:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = response.parse()
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -456,7 +456,7 @@ class TestResults:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = response.parse()
-            assert_matches_type(Id, result, path=["response"])
+            assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -625,7 +625,7 @@ class TestAsyncResults:
             result_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             evaluation_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -639,7 +639,7 @@ class TestAsyncResults:
                 "title": "title",
             },
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -652,7 +652,7 @@ class TestAsyncResults:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = await response.parse()
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -665,7 +665,7 @@ class TestAsyncResults:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = await response.parse()
-            assert_matches_type(Id, result, path=["response"])
+            assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -752,7 +752,7 @@ class TestAsyncResults:
             result_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             evaluation_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -766,7 +766,7 @@ class TestAsyncResults:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = await response.parse()
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -780,7 +780,7 @@ class TestAsyncResults:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = await response.parse()
-            assert_matches_type(Id, result, path=["response"])
+            assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -813,7 +813,7 @@ class TestAsyncResults:
             result_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             evaluation_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -834,7 +834,7 @@ class TestAsyncResults:
                 "metadata": {"foo": "bar"},
             },
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -847,7 +847,7 @@ class TestAsyncResults:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = await response.parse()
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -860,7 +860,7 @@ class TestAsyncResults:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = await response.parse()
-            assert_matches_type(Id, result, path=["response"])
+            assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -960,7 +960,7 @@ class TestAsyncResults:
             evaluation_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             hidden=False,
         )
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -974,7 +974,7 @@ class TestAsyncResults:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         result = await response.parse()
-        assert_matches_type(Id, result, path=["response"])
+        assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -988,7 +988,7 @@ class TestAsyncResults:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             result = await response.parse()
-            assert_matches_type(Id, result, path=["response"])
+            assert_matches_type(ScenarioEvaluation, result, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 

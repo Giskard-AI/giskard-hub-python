@@ -12,7 +12,6 @@ from .._models import BaseModel
 
 __all__ = [
     "PlaygroundChat",
-    "PlaygroundChatSummary",
     "PlaygroundExchange",
     "PlaygroundChatListParams",
     "PlaygroundChatCreateParams",
@@ -43,6 +42,8 @@ class PlaygroundChat(BaseModel):
     agent_id: Optional[str] = None
     user_id: Optional[str] = None
     exchanges: List[PlaygroundExchange] = []
+    first_message_preview: Optional[str] = None
+    first_reply_preview: Optional[str] = None
 
     @property
     @deprecated("`PlaygroundChat.messages` is deprecated; read `exchanges` directly.")
@@ -84,24 +85,6 @@ class PlaygroundChat(BaseModel):
                         )
                     )
         return out
-
-
-class PlaygroundChatSummary(BaseModel):
-    """A row of the playground chat list: no exchanges, bounded previews.
-
-    The full chat comes from ``GET /v2/playground-chats/{chat_id}``.
-    """
-
-    id: str
-    project_id: str
-    created_at: datetime
-    updated_at: datetime
-    user: Optional[UserReference] = None
-    agent: Optional[AgentReference | Agent] = None
-    agent_id: Optional[str] = None
-    user_id: Optional[str] = None
-    first_message_preview: Optional[str] = None
-    first_reply_preview: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------

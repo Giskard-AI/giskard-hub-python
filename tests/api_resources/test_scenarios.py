@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import os
-from typing import Any, cast
+from typing import Any, List, cast
 
 import pytest
 
 from giskard_hub import HubClient, AsyncHubClient
 from tests.utils import assert_matches_type
-from giskard_hub.types import Ids, Scenario
+from giskard_hub.types import Scenario
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -299,7 +299,7 @@ class TestScenarios:
         scenario = client.scenarios.bulk_update(
             scenario_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
-        assert_matches_type(Ids, scenario, path=["response"])
+        assert_matches_type(List[Scenario], scenario, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -309,7 +309,7 @@ class TestScenarios:
             disabled_checks=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             enabled_checks=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
-        assert_matches_type(Ids, scenario, path=["response"])
+        assert_matches_type(List[Scenario], scenario, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -321,7 +321,7 @@ class TestScenarios:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         scenario = response.parse()
-        assert_matches_type(Ids, scenario, path=["response"])
+        assert_matches_type(List[Scenario], scenario, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -333,7 +333,7 @@ class TestScenarios:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             scenario = response.parse()
-            assert_matches_type(Ids, scenario, path=["response"])
+            assert_matches_type(List[Scenario], scenario, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -674,7 +674,7 @@ class TestAsyncScenarios:
         scenario = await async_client.scenarios.bulk_update(
             scenario_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
-        assert_matches_type(Ids, scenario, path=["response"])
+        assert_matches_type(List[Scenario], scenario, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -684,7 +684,7 @@ class TestAsyncScenarios:
             disabled_checks=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             enabled_checks=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
-        assert_matches_type(Ids, scenario, path=["response"])
+        assert_matches_type(List[Scenario], scenario, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -696,7 +696,7 @@ class TestAsyncScenarios:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         scenario = await response.parse()
-        assert_matches_type(Ids, scenario, path=["response"])
+        assert_matches_type(List[Scenario], scenario, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -708,7 +708,7 @@ class TestAsyncScenarios:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             scenario = await response.parse()
-            assert_matches_type(Ids, scenario, path=["response"])
+            assert_matches_type(List[Scenario], scenario, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 

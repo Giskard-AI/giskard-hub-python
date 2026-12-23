@@ -293,6 +293,7 @@ class DummyEvaluations:
             def __init__(self, outer: "DummyEvaluations") -> None:
                 self._outer = outer
                 self.submissions: list[dict[str, Any]] = []
+                self.with_raw_response = self
 
             def list(self, *, evaluation_id: str, include: list[str]) -> list[Any]:
                 assert "scenario" in include
@@ -340,6 +341,7 @@ class AsyncDummyEvaluations:
             def __init__(self, outer: "AsyncDummyEvaluations") -> None:
                 self._outer = outer
                 self.submissions: list[dict[str, Any]] = []
+                self.with_raw_response = self
 
             async def list(self, *, evaluation_id: str, include: list[str]) -> list[Any]:
                 assert "scenario" in include

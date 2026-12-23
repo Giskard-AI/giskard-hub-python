@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import List, Literal, Iterable, Optional, cast
+from typing import List, Union, Literal, Iterable, Optional, cast
 
 import httpx
 
@@ -518,7 +518,7 @@ class TestCasesResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> Ids:
+    ) -> List[TestCase]:
         """
         Bulk update multiple test cases' checks, tags, or status.
 
@@ -550,8 +550,8 @@ class TestCasesResource(SyncAPIResource):
 
         Returns
         -------
-        Ids
-            The IDs of the updated test cases.
+        List[TestCase]
+            The updated test cases.
         """
         warnings.warn(_TEST_CASES_DEPRECATION, DeprecationWarning, stacklevel=2)
         response = self._patch(
@@ -573,10 +573,18 @@ class TestCasesResource(SyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[Ids],
+            cast_to=APIResponse[Union[Ids, List[TestCase]]],
         )
 
-        return self._unwrap(response)
+        updated = self._unwrap(response)
+        if isinstance(updated, Ids):
+            # Recent Hub versions return only the IDs.
+            # shortcut: one request per ID, use a bulk read endpoint when the Hub has one.
+            return [
+                self._client.scenarios.retrieve(updated_id, extra_headers=extra_headers, timeout=timeout)
+                for updated_id in updated.ids
+            ]
+        return cast(List[TestCase], updated)
 
     def bulk_move(
         self,
@@ -1058,7 +1066,7 @@ class AsyncTestCasesResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> Ids:
+    ) -> List[TestCase]:
         """
         Bulk update multiple test cases' checks, tags, or status.
 
@@ -1090,8 +1098,8 @@ class AsyncTestCasesResource(AsyncAPIResource):
 
         Returns
         -------
-        Ids
-            The IDs of the updated test cases.
+        List[TestCase]
+            The updated test cases.
         """
         warnings.warn(_TEST_CASES_DEPRECATION, DeprecationWarning, stacklevel=2)
         response = await self._patch(
@@ -1113,10 +1121,18 @@ class AsyncTestCasesResource(AsyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[Ids],
+            cast_to=APIResponse[Union[Ids, List[TestCase]]],
         )
 
-        return self._unwrap(response)
+        updated = self._unwrap(response)
+        if isinstance(updated, Ids):
+            # Recent Hub versions return only the IDs.
+            # shortcut: one request per ID, use a bulk read endpoint when the Hub has one.
+            return [
+                await self._client.scenarios.retrieve(updated_id, extra_headers=extra_headers, timeout=timeout)
+                for updated_id in updated.ids
+            ]
+        return cast(List[TestCase], updated)
 
     async def bulk_move(
         self,

@@ -38,8 +38,6 @@ from .common import (  # noqa: I001
     TaskProgress as TaskProgress,
     TaskProgressParam as TaskProgressParam,
     TaskState as TaskState,
-    Id as Id,
-    Ids as Ids,
 )
 
 # -- chat ------------------------------------------------------------------
@@ -278,7 +276,6 @@ from .scan import (
     ScanEstimateParams as ScanEstimateParams,
     ScanListParams as ScanListParams,
     ScanProbeAttempt as ScanProbeAttempt,
-    ScanProbeAttemptSummary as ScanProbeAttemptSummary,
     ScanProbeAttemptReference as ScanProbeAttemptReference,
     ScanProbe as ScanProbe,
     Scan as Scan,
@@ -342,7 +339,6 @@ from .test_case import (
 # -- playground_chat -------------------------------------------------------
 from .playground_chat import (
     PlaygroundChat as PlaygroundChat,
-    PlaygroundChatSummary as PlaygroundChatSummary,
     PlaygroundExchange as PlaygroundExchange,
     PlaygroundChatBulkDeleteParams as PlaygroundChatBulkDeleteParams,
     PlaygroundChatCreateParams as PlaygroundChatCreateParams,
@@ -422,8 +418,6 @@ __all__ = [
     "ListFilterValueParam",
     "DateRangeFilterValueParam",
     "OrderByParam",
-    "Id",
-    "Ids",
     # chat
     "ChatMessage",
     "ChatMessageParam",
@@ -632,7 +626,6 @@ __all__ = [
     "ReviewStatus",
     "ScanProbe",
     "ScanProbeAttempt",
-    "ScanProbeAttemptSummary",
     "ScanProbeAttemptReference",
     "ScanProbeAttemptUpdateParams",
     # prompt preset
@@ -678,7 +671,6 @@ __all__ = [
     "CommentEditParams",
     # playground chat
     "PlaygroundChat",
-    "PlaygroundChatSummary",
     "PlaygroundExchange",
     "PlaygroundChatListParams",
     "PlaygroundChatCreateParams",

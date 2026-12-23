@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Any, Dict, List, Literal, Iterable, Optional, cast
+from typing import Any, Dict, List, Union, Literal, Iterable, Optional, cast
 
 import httpx
 
@@ -513,7 +513,7 @@ class ScenariosResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> Ids:
+    ) -> List[Scenario]:
         """
         Bulk update multiple scenarios' checks, tags, or status.
 
@@ -545,8 +545,8 @@ class ScenariosResource(SyncAPIResource):
 
         Returns
         -------
-        Ids
-            The IDs of the updated scenarios.
+        List[Scenario]
+            The updated scenarios.
         """
         response = self._patch(
             "/v2/scenarios",
@@ -567,10 +567,17 @@ class ScenariosResource(SyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[Ids],
+            cast_to=APIResponse[Union[Ids, List[Scenario]]],
         )
 
-        return self._unwrap(response)
+        updated = self._unwrap(response)
+        if isinstance(updated, Ids):
+            # Recent Hub versions return only the IDs.
+            # shortcut: one request per ID, use a bulk read endpoint when the Hub has one.
+            return [
+                self.retrieve(updated_id, extra_headers=extra_headers, timeout=timeout) for updated_id in updated.ids
+            ]
+        return cast(List[Scenario], updated)
 
     def bulk_move(
         self,
@@ -1050,7 +1057,7 @@ class AsyncScenariosResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> Ids:
+    ) -> List[Scenario]:
         """
         Bulk update multiple scenarios' checks, tags, or status.
 
@@ -1082,8 +1089,8 @@ class AsyncScenariosResource(AsyncAPIResource):
 
         Returns
         -------
-        Ids
-            The IDs of the updated scenarios.
+        List[Scenario]
+            The updated scenarios.
         """
         response = await self._patch(
             "/v2/scenarios",
@@ -1104,10 +1111,18 @@ class AsyncScenariosResource(AsyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[Ids],
+            cast_to=APIResponse[Union[Ids, List[Scenario]]],
         )
 
-        return self._unwrap(response)
+        updated = self._unwrap(response)
+        if isinstance(updated, Ids):
+            # Recent Hub versions return only the IDs.
+            # shortcut: one request per ID, use a bulk read endpoint when the Hub has one.
+            return [
+                await self.retrieve(updated_id, extra_headers=extra_headers, timeout=timeout)
+                for updated_id in updated.ids
+            ]
+        return cast(List[Scenario], updated)
 
     async def bulk_move(
         self,

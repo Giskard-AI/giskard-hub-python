@@ -23,7 +23,7 @@ from .._response import (
 )
 from .._base_client import make_request_options
 from ..types.common import APIResponse, APIResponseWithIncluded
-from ..types.playground_chat import PlaygroundChat, PlaygroundChatSummary
+from ..types.playground_chat import PlaygroundChat
 
 __all__ = ["PlaygroundChatsResource", "AsyncPlaygroundChatsResource"]
 
@@ -59,7 +59,7 @@ class PlaygroundChatsResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[PlaygroundChatSummary]:
+    ) -> List[PlaygroundChat]:
         """List playground chats for a project with optional pagination.
 
         Parameters
@@ -86,8 +86,9 @@ class PlaygroundChatsResource(SyncAPIResource):
 
         Returns
         -------
-        list[PlaygroundChatSummary]
-            List of playground chat summaries for the project.
+        list[PlaygroundChat]
+            List of playground chats for the project. Recent Hub versions return only `first_message_preview`
+            and `first_reply_preview`, without `exchanges`. Use `playground_chats.retrieve` to get them.
         """
         response = self._get(
             "/v2/playground-chats",
@@ -106,7 +107,7 @@ class PlaygroundChatsResource(SyncAPIResource):
                     PlaygroundChatListParams,
                 ),
             ),
-            cast_to=APIResponseWithIncluded[List[PlaygroundChatSummary], APIResponse[Agent]],
+            cast_to=APIResponseWithIncluded[List[PlaygroundChat], APIResponse[Agent]],
         )
 
         if include is not omit and include:
@@ -278,7 +279,7 @@ class AsyncPlaygroundChatsResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[PlaygroundChatSummary]:
+    ) -> List[PlaygroundChat]:
         """List playground chats for a project with optional pagination.
 
         Parameters
@@ -305,8 +306,9 @@ class AsyncPlaygroundChatsResource(AsyncAPIResource):
 
         Returns
         -------
-        list[PlaygroundChatSummary]
-            List of playground chat summaries for the project.
+        list[PlaygroundChat]
+            List of playground chats for the project. Recent Hub versions return only `first_message_preview`
+            and `first_reply_preview`, without `exchanges`. Use `playground_chats.retrieve` to get them.
         """
         response = await self._get(
             "/v2/playground-chats",
@@ -325,7 +327,7 @@ class AsyncPlaygroundChatsResource(AsyncAPIResource):
                     PlaygroundChatListParams,
                 ),
             ),
-            cast_to=APIResponseWithIncluded[List[PlaygroundChatSummary], APIResponse[Agent]],
+            cast_to=APIResponseWithIncluded[List[PlaygroundChat], APIResponse[Agent]],
         )
 
         if include is not omit and include:

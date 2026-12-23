@@ -22,7 +22,7 @@ from ._display import (
 from .._resource import SyncAPIResource, AsyncAPIResource
 from .._analytics import capture_event, make_distinct_id
 from ..types.chat import ChatMessage
-from ..types.scan import ScanProbe, ScanProbeAttemptSummary
+from ..types.scan import ScanProbe, ScanProbeAttempt
 from ..types.agent import Agent, AgentOutputParam
 from ..types.dataset import Dataset
 from ..types.project import Project
@@ -265,6 +265,7 @@ class HelpersResource(SyncAPIResource):
         entries = self._client.evaluations.results.list(evaluation_id=evaluation.id, include=["scenario"])
 
         skipped = 0
+        # The submitted result is not used, so the raw response avoids one more request to fetch it.
         for entry in entries:
             scenario = entry.scenario
             if not isinstance(scenario, Scenario):
@@ -273,7 +274,7 @@ class HelpersResource(SyncAPIResource):
             skip_reason = _local_eval_skip_reason(scenario)
             if skip_reason is not None:
                 skipped += 1
-                self._client.evaluations.results.submit_local_output(
+                self._client.evaluations.results.with_raw_response.submit_local_output(
                     result_id=entry.id,
                     evaluation_id=evaluation.id,
                     error=skip_reason,
@@ -283,7 +284,7 @@ class HelpersResource(SyncAPIResource):
             agent_output_model = normalize_agent_output(agent(_first_interaction_messages(scenario.interactions)))
             agent_output_param = cast(AgentOutputParam, agent_output_model.to_dict())
 
-            self._client.evaluations.results.submit_local_output(
+            self._client.evaluations.results.with_raw_response.submit_local_output(
                 result_id=entry.id,
                 evaluation_id=evaluation.id,
                 agent_output=agent_output_param,
@@ -299,7 +300,7 @@ class HelpersResource(SyncAPIResource):
         category_map = {cat.id: cat.title for cat in self._client.scans.list_categories()}
         probe_results = self._client.scans.list_probes(scan_id=scan.id)
 
-        def fetch_attempts(probe: ScanProbe) -> tuple[str, list[ScanProbeAttemptSummary]]:
+        def fetch_attempts(probe: ScanProbe) -> tuple[str, list[ScanProbeAttempt]]:
             return (
                 probe.id,
                 self._client.scans.probes.list_attempts(probe_id=probe.id),
@@ -514,6 +515,7 @@ class AsyncHelpersResource(AsyncAPIResource):
             include=["scenario"],
         )
 
+        # The submitted result is not used, so the raw response avoids one more request to fetch it.
         async def _process_entry(entry: ScenarioEvaluation) -> bool:
             scenario = entry.scenario
             if not isinstance(scenario, Scenario):
@@ -521,7 +523,7 @@ class AsyncHelpersResource(AsyncAPIResource):
 
             skip_reason = _local_eval_skip_reason(scenario)
             if skip_reason is not None:
-                await self._client.evaluations.results.submit_local_output(
+                await self._client.evaluations.results.with_raw_response.submit_local_output(
                     result_id=entry.id,
                     evaluation_id=evaluation.id,
                     error=skip_reason,
@@ -535,7 +537,7 @@ class AsyncHelpersResource(AsyncAPIResource):
             agent_output_model = normalize_agent_output(output)
             agent_output_param = cast(AgentOutputParam, agent_output_model.to_dict())
 
-            await self._client.evaluations.results.submit_local_output(
+            await self._client.evaluations.results.with_raw_response.submit_local_output(
                 result_id=entry.id,
                 evaluation_id=evaluation.id,
                 agent_output=agent_output_param,

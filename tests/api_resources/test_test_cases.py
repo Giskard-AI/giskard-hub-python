@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import os
-from typing import Any, cast
+from typing import Any, List, cast
 
 import pytest
 
 from giskard_hub import HubClient, AsyncHubClient
 from tests.utils import assert_matches_type
-from giskard_hub.types import Ids, TestCase
+from giskard_hub.types import TestCase
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -302,7 +302,7 @@ class TestTestCases:
         test_case = client.test_cases.bulk_update(
             test_case_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
-        assert_matches_type(Ids, test_case, path=["response"])
+        assert_matches_type(List[TestCase], test_case, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -312,7 +312,7 @@ class TestTestCases:
             disabled_checks=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             enabled_checks=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
-        assert_matches_type(Ids, test_case, path=["response"])
+        assert_matches_type(List[TestCase], test_case, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -324,7 +324,7 @@ class TestTestCases:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         test_case = response.parse()
-        assert_matches_type(Ids, test_case, path=["response"])
+        assert_matches_type(List[TestCase], test_case, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -336,7 +336,7 @@ class TestTestCases:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             test_case = response.parse()
-            assert_matches_type(Ids, test_case, path=["response"])
+            assert_matches_type(List[TestCase], test_case, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -676,7 +676,7 @@ class TestAsyncTestCases:
         test_case = await async_client.test_cases.bulk_update(
             test_case_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
-        assert_matches_type(Ids, test_case, path=["response"])
+        assert_matches_type(List[TestCase], test_case, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -686,7 +686,7 @@ class TestAsyncTestCases:
             disabled_checks=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             enabled_checks=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
-        assert_matches_type(Ids, test_case, path=["response"])
+        assert_matches_type(List[TestCase], test_case, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -698,7 +698,7 @@ class TestAsyncTestCases:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Giskard-Lang") == "python"
         test_case = await response.parse()
-        assert_matches_type(Ids, test_case, path=["response"])
+        assert_matches_type(List[TestCase], test_case, path=["response"])
 
     @pytest.mark.skip(reason="Prism tests are disabled")
     @parametrize
@@ -710,7 +710,7 @@ class TestAsyncTestCases:
             assert response.http_request.headers.get("X-Giskard-Lang") == "python"
 
             test_case = await response.parse()
-            assert_matches_type(Ids, test_case, path=["response"])
+            assert_matches_type(List[TestCase], test_case, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 

@@ -197,7 +197,6 @@ from giskard_hub.types.evaluation import (
     FailureCategory,
     TaskState,
     ScenarioEvaluation,
-    Id,
 )
 from giskard_hub.types import (
     Scenario,
@@ -209,14 +208,14 @@ from giskard_hub.types import (
 Methods:
 
 - <code title="get /v2/evaluations/{evaluation_id}/results/{result_id}">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">retrieve</a>(result_id, \*, evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>) -> <a href="./src/giskard_hub/types/evaluation.py">ScenarioEvaluation</a></code>
-- <code title="patch /v2/evaluations/{evaluation_id}/results/{result_id}">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">update</a>(result_id, \*, evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>) -> <a href="./src/giskard_hub/types/common/__init__.py">Id</a></code>
+- <code title="patch /v2/evaluations/{evaluation_id}/results/{result_id}">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">update</a>(result_id, \*, evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>) -> <a href="./src/giskard_hub/types/evaluation.py">ScenarioEvaluation</a></code>
 - <code title="post /v2/evaluations/{evaluation_id}/results/search">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">list</a>(evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>) -> List[<a href="./src/giskard_hub/types/evaluation.py">ScenarioEvaluation</a>]</code>
-- <code title="post /v2/evaluations/{evaluation_id}/results/{result_id}/rerun-scenario">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">rerun_scenario</a>(result_id, \*, evaluation_id) -> <a href="./src/giskard_hub/types/common/__init__.py">Id</a></code>
+- <code title="post /v2/evaluations/{evaluation_id}/results/{result_id}/rerun-scenario">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">rerun_scenario</a>(result_id, \*, evaluation_id) -> <a href="./src/giskard_hub/types/evaluation.py">ScenarioEvaluation</a></code>
 - <code title="post /v2/evaluations/{evaluation_id}/results/{result_id}/rerun-scenario/estimate">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">estimate_rerun_scenario</a>(result_id, \*, evaluation_id) -> <a href="./src/giskard_hub/types/credit.py">CreditEstimate</a></code>
-- <code title="post /v2/evaluations/{evaluation_id}/results/{result_id}/rerun-scenario">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">rerun_test_case</a>(result_id, \*, evaluation_id) -> <a href="./src/giskard_hub/types/common/__init__.py">Id</a></code> (deprecated alias of `rerun_scenario`)
-- <code title="post /v2/evaluations/{evaluation_id}/results/{result_id}/submit-local-output">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">submit_local_output</a>(result_id, \*, evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>) -> <a href="./src/giskard_hub/types/common/__init__.py">Id</a></code>
+- <code title="post /v2/evaluations/{evaluation_id}/results/{result_id}/rerun-scenario">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">rerun_test_case</a>(result_id, \*, evaluation_id) -> <a href="./src/giskard_hub/types/evaluation.py">TestCaseEvaluation</a></code> (deprecated alias of `rerun_scenario`)
+- <code title="post /v2/evaluations/{evaluation_id}/results/{result_id}/submit-local-output">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">submit_local_output</a>(result_id, \*, evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>) -> <a href="./src/giskard_hub/types/evaluation.py">ScenarioEvaluation</a></code>
 - <code title="post /v2/evaluations/{evaluation_id}/results/search">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">search</a>(evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>, include_metadata: bool = False) -> List[<a href="./src/giskard_hub/types/evaluation.py">ScenarioEvaluation</a>] | Tuple[List[<a href="./src/giskard_hub/types/evaluation.py">ScenarioEvaluation</a>], <a href="./src/giskard_hub/types/common/__init__.py">APIPaginatedMetadata</a>]</code>
-- <code title="patch /v2/evaluations/{evaluation_id}/results/{result_id}/visibility">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">update_visibility</a>(result_id, \*, evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>) -> <a href="./src/giskard_hub/types/common/__init__.py">Id</a></code>
+- <code title="patch /v2/evaluations/{evaluation_id}/results/{result_id}/visibility">client.evaluations.results.<a href="./src/giskard_hub/resources/evaluations/results.py">update_visibility</a>(result_id, \*, evaluation_id, \*\*<a href="src/giskard_hub/types/evaluation.py">params</a>) -> <a href="./src/giskard_hub/types/evaluation.py">ScenarioEvaluation</a></code>
 
 # KnowledgeBases
 
@@ -343,14 +342,13 @@ Types:
 from giskard_hub.types.scan import (
     ScanProbe,
     ScanProbeAttempt,
-    ScanProbeAttemptSummary,
 )
 ```
 
 Methods:
 
 - <code title="get /v2/scan-probes/{probe_id}">client.scans.probes.<a href="./src/giskard_hub/resources/scans/probes.py">retrieve</a>(probe_id) -> <a href="./src/giskard_hub/types/scan.py">ScanProbe</a></code>
-- <code title="get /v2/scan-probes/{probe_id}/attempts">client.scans.probes.<a href="./src/giskard_hub/resources/scans/probes.py">list_attempts</a>(probe_id) -> List[<a href="./src/giskard_hub/types/scan.py">ScanProbeAttemptSummary</a>]</code>
+- <code title="get /v2/scan-probes/{probe_id}/attempts">client.scans.probes.<a href="./src/giskard_hub/resources/scans/probes.py">list_attempts</a>(probe_id) -> List[<a href="./src/giskard_hub/types/scan.py">ScanProbeAttempt</a>]</code>
 
 ## Attempts
 
@@ -404,7 +402,6 @@ from giskard_hub.types import (
     Scenario,
     ScenarioComment,
     ScenarioCheckConfigParam,
-    Ids,
 )
 ```
 
@@ -415,7 +412,7 @@ Methods:
 - <code title="patch /v2/scenarios/{scenario_id}">client.scenarios.<a href="./src/giskard_hub/resources/scenarios/scenarios.py">update</a>(scenario_id, \*\*<a href="src/giskard_hub/types/scenario.py">params</a>) -> <a href="./src/giskard_hub/types/scenario.py">Scenario</a></code>
 - <code title="delete /v2/scenarios/{scenario_id}">client.scenarios.<a href="./src/giskard_hub/resources/scenarios/scenarios.py">delete</a>(scenario_id) -> None</code>
 - <code title="delete /v2/scenarios">client.scenarios.<a href="./src/giskard_hub/resources/scenarios/scenarios.py">bulk_delete</a>(\*\*<a href="src/giskard_hub/types/scenario.py">params</a>) -> None</code>
-- <code title="patch /v2/scenarios">client.scenarios.<a href="./src/giskard_hub/resources/scenarios/scenarios.py">bulk_update</a>(\*\*<a href="src/giskard_hub/types/scenario.py">params</a>) -> <a href="./src/giskard_hub/types/common/__init__.py">Ids</a></code>
+- <code title="patch /v2/scenarios">client.scenarios.<a href="./src/giskard_hub/resources/scenarios/scenarios.py">bulk_update</a>(\*\*<a href="src/giskard_hub/types/scenario.py">params</a>) -> List[<a href="./src/giskard_hub/types/scenario.py">Scenario</a>]</code>
 - <code title="post /v2/scenarios/bulk-move">client.scenarios.<a href="./src/giskard_hub/resources/scenarios/scenarios.py">bulk_move</a>(\*\*<a href="src/giskard_hub/types/scenario.py">params</a>) -> None</code>
 - <code title="delete /v2/scenarios/{scenario_id}/comments/{comment_id}">client.scenarios.comments.<a href="./src/giskard_hub/resources/scenarios/comments.py">delete</a>(comment_id, \*, scenario_id) -> None</code>
 - <code title="post /v2/scenarios/{scenario_id}/comments">client.scenarios.comments.<a href="./src/giskard_hub/resources/scenarios/comments.py">add</a>(scenario_id, \*\*params) -> <a href="./src/giskard_hub/types/scenario.py">ScenarioComment</a></code>
@@ -433,7 +430,6 @@ from giskard_hub.types import (
     TestCaseComment,
     TestCaseCheckConfigParam,
     ChatMessageWithMetadata,
-    Ids,
 )
 ```
 
@@ -444,7 +440,7 @@ Methods:
 - <code title="patch /v2/scenarios/{test_case_id}">client.test_cases.<a href="./src/giskard_hub/resources/test_cases/test_cases.py">update</a>(test_case_id, \*\*<a href="src/giskard_hub/types/test_case.py">params</a>) -> <a href="./src/giskard_hub/types/test_case.py">TestCase</a></code>
 - <code title="delete /v2/scenarios/{test_case_id}">client.test_cases.<a href="./src/giskard_hub/resources/test_cases/test_cases.py">delete</a>(test_case_id) -> None</code>
 - <code title="delete /v2/scenarios">client.test_cases.<a href="./src/giskard_hub/resources/test_cases/test_cases.py">bulk_delete</a>(\*\*<a href="src/giskard_hub/types/test_case.py">params</a>) -> None</code>
-- <code title="patch /v2/scenarios">client.test_cases.<a href="./src/giskard_hub/resources/test_cases/test_cases.py">bulk_update</a>(\*\*<a href="src/giskard_hub/types/test_case.py">params</a>) -> <a href="./src/giskard_hub/types/common/__init__.py">Ids</a></code>
+- <code title="patch /v2/scenarios">client.test_cases.<a href="./src/giskard_hub/resources/test_cases/test_cases.py">bulk_update</a>(\*\*<a href="src/giskard_hub/types/test_case.py">params</a>) -> List[<a href="./src/giskard_hub/types/test_case.py">TestCase</a>]</code>
 - <code title="post /v2/scenarios/bulk-move">client.test_cases.<a href="./src/giskard_hub/resources/test_cases/test_cases.py">bulk_move</a>(\*\*<a href="src/giskard_hub/types/test_case.py">params</a>) -> None</code>
 
 ## Comments
@@ -492,13 +488,12 @@ Types:
 from giskard_hub.types import (
     Agent,
     PlaygroundChat,
-    PlaygroundChatSummary,
 )
 ```
 
 Methods:
 
-- <code title="get /v2/playground-chats">client.playground_chats.<a href="./src/giskard_hub/resources/playground_chats.py">list</a>(\*\*<a href="src/giskard_hub/types/playground_chat.py">params</a>) -> List[<a href="./src/giskard_hub/types/playground_chat.py">PlaygroundChatSummary</a>]</code>
+- <code title="get /v2/playground-chats">client.playground_chats.<a href="./src/giskard_hub/resources/playground_chats.py">list</a>(\*\*<a href="src/giskard_hub/types/playground_chat.py">params</a>) -> List[<a href="./src/giskard_hub/types/playground_chat.py">PlaygroundChat</a>]</code>
 - <code title="get /v2/playground-chats/{chat_id}">client.playground_chats.<a href="./src/giskard_hub/resources/playground_chats.py">retrieve</a>(chat_id, \*\*<a href="src/giskard_hub/types/playground_chat.py">params</a>) -> <a href="./src/giskard_hub/types/playground_chat.py">PlaygroundChat</a></code>
 - <code title="delete /v2/playground-chats">client.playground_chats.<a href="./src/giskard_hub/resources/playground_chats.py">delete</a>(chat_id) -> None</code>
 - <code title="delete /v2/playground-chats">client.playground_chats.<a href="./src/giskard_hub/resources/playground_chats.py">bulk_delete</a>(\*\*<a href="src/giskard_hub/types/playground_chat.py">params</a>) -> None</code>
