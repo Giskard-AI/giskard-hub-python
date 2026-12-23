@@ -23,7 +23,6 @@ from .resources import (
     audit,
     tasks,
     usage,
-    users,
     agents,
     checks,
     helpers,
@@ -85,7 +84,6 @@ class HubClient(SyncAPIClient):
     red_team_audits: red_team_audits.RedTeamAuditsResource
     scenarios: scenarios.ScenariosResource
     test_cases: test_cases.TestCasesResource
-    users: users.UsersResource
     with_raw_response: HubClientWithRawResponse
     with_streaming_response: HubClientWithStreamedResponse
 
@@ -169,7 +167,6 @@ class HubClient(SyncAPIClient):
         self.red_team_audits = red_team_audits.RedTeamAuditsResource(self)
         self.scenarios = scenarios.ScenariosResource(self)
         self.test_cases = test_cases.TestCasesResource(self)
-        self.users = users.UsersResource(self)
         self.with_raw_response = HubClientWithRawResponse(self)
         self.with_streaming_response = HubClientWithStreamedResponse(self)
 
@@ -314,7 +311,6 @@ class AsyncHubClient(AsyncAPIClient):
     red_team_audits: red_team_audits.AsyncRedTeamAuditsResource
     scenarios: scenarios.AsyncScenariosResource
     test_cases: test_cases.AsyncTestCasesResource
-    users: users.AsyncUsersResource
     with_raw_response: AsyncHubClientWithRawResponse
     with_streaming_response: AsyncHubClientWithStreamedResponse
 
@@ -398,7 +394,6 @@ class AsyncHubClient(AsyncAPIClient):
         self.red_team_audits = red_team_audits.AsyncRedTeamAuditsResource(self)
         self.scenarios = scenarios.AsyncScenariosResource(self)
         self.test_cases = test_cases.AsyncTestCasesResource(self)
-        self.users = users.AsyncUsersResource(self)
         self.with_raw_response = AsyncHubClientWithRawResponse(self)
         self.with_streaming_response = AsyncHubClientWithStreamedResponse(self)
 
@@ -547,7 +542,6 @@ class HubClientWithRawResponse:
         self.red_team_audits = red_team_audits.RedTeamAuditsResourceWithRawResponse(client.red_team_audits)
         self.scenarios = scenarios.ScenariosResourceWithRawResponse(client.scenarios)
         self.test_cases = test_cases.TestCasesResourceWithRawResponse(client.test_cases)
-        self.users = users.UsersResourceWithRawResponse(client.users)
         self.helpers = helpers.HelpersResource(client)
 
 
@@ -570,7 +564,6 @@ class AsyncHubClientWithRawResponse:
         self.red_team_audits = red_team_audits.AsyncRedTeamAuditsResourceWithRawResponse(client.red_team_audits)
         self.scenarios = scenarios.AsyncScenariosResourceWithRawResponse(client.scenarios)
         self.test_cases = test_cases.AsyncTestCasesResourceWithRawResponse(client.test_cases)
-        self.users = users.AsyncUsersResourceWithRawResponse(client.users)
         self.helpers = helpers.AsyncHelpersResource(client)
 
 
@@ -593,7 +586,6 @@ class HubClientWithStreamedResponse:
         self.red_team_audits = red_team_audits.RedTeamAuditsResourceWithStreamingResponse(client.red_team_audits)
         self.scenarios = scenarios.ScenariosResourceWithStreamingResponse(client.scenarios)
         self.test_cases = test_cases.TestCasesResourceWithStreamingResponse(client.test_cases)
-        self.users = users.UsersResourceWithStreamingResponse(client.users)
         self.helpers = helpers.HelpersResource(client)
 
 
@@ -618,7 +610,6 @@ class AsyncHubClientWithStreamedResponse:
         self.red_team_audits = red_team_audits.AsyncRedTeamAuditsResourceWithStreamingResponse(client.red_team_audits)
         self.scenarios = scenarios.AsyncScenariosResourceWithStreamingResponse(client.scenarios)
         self.test_cases = test_cases.AsyncTestCasesResourceWithStreamingResponse(client.test_cases)
-        self.users = users.AsyncUsersResourceWithStreamingResponse(client.users)
         self.helpers = helpers.AsyncHelpersResource(client)
 
 

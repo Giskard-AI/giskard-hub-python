@@ -57,11 +57,6 @@ from .user import (
     GroupReference as GroupReference,
     User as User,
     UserReference as UserReference,
-    HubApiKeyDuration as HubApiKeyDuration,
-    HubApiKeyMetadata as HubApiKeyMetadata,
-    CreatedHubApiKey as CreatedHubApiKey,
-    RotatedHubApiKey as RotatedHubApiKey,
-    UserApiKeyCreateParams as UserApiKeyCreateParams,
 )
 
 # -- execution -------------------------------------------------------------
@@ -440,11 +435,6 @@ __all__ = [
     "GroupReference",
     "User",
     "UserReference",
-    "HubApiKeyDuration",
-    "HubApiKeyMetadata",
-    "CreatedHubApiKey",
-    "RotatedHubApiKey",
-    "UserApiKeyCreateParams",
     # execution
     "ExecutionError",
     "ExecutionErrorParam",
