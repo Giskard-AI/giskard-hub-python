@@ -36,7 +36,7 @@ from ..._response import (
 from ...types.chat import ChatMessageParam, ChatMessageWithMetadataParam
 from ...types.check import CheckConfigParam, InteractionParam
 from ..._base_client import make_request_options
-from ...types.common import APIResponse
+from ...types.common import Ids, APIResponse
 from ...types.scenario import ScenarioBulkDeleteParams
 from ...types.test_case import (
     TestCase,
@@ -518,7 +518,7 @@ class TestCasesResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[TestCase]:
+    ) -> Ids:
         """
         Bulk update multiple test cases' checks, tags, or status.
 
@@ -550,8 +550,8 @@ class TestCasesResource(SyncAPIResource):
 
         Returns
         -------
-        List[TestCase]
-            The updated test cases.
+        Ids
+            The IDs of the updated test cases.
         """
         warnings.warn(_TEST_CASES_DEPRECATION, DeprecationWarning, stacklevel=2)
         response = self._patch(
@@ -573,7 +573,7 @@ class TestCasesResource(SyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[List[TestCase]],
+            cast_to=APIResponse[Ids],
         )
 
         return self._unwrap(response)
@@ -1058,7 +1058,7 @@ class AsyncTestCasesResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[TestCase]:
+    ) -> Ids:
         """
         Bulk update multiple test cases' checks, tags, or status.
 
@@ -1090,8 +1090,8 @@ class AsyncTestCasesResource(AsyncAPIResource):
 
         Returns
         -------
-        List[TestCase]
-            The updated test cases.
+        Ids
+            The IDs of the updated test cases.
         """
         warnings.warn(_TEST_CASES_DEPRECATION, DeprecationWarning, stacklevel=2)
         response = await self._patch(
@@ -1113,7 +1113,7 @@ class AsyncTestCasesResource(AsyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[List[TestCase]],
+            cast_to=APIResponse[Ids],
         )
 
         return self._unwrap(response)

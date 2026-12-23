@@ -36,7 +36,7 @@ from ..._response import (
 from ...types.chat import ChatMessageParam, ChatMessageWithMetadataParam
 from ...types.check import CheckConfigParam, InteractionParam
 from ..._base_client import make_request_options
-from ...types.common import APIResponse
+from ...types.common import Ids, APIResponse
 from ...types.scenario import (
     Scenario,
     ScenarioCreateParams,
@@ -513,7 +513,7 @@ class ScenariosResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[Scenario]:
+    ) -> Ids:
         """
         Bulk update multiple scenarios' checks, tags, or status.
 
@@ -545,8 +545,8 @@ class ScenariosResource(SyncAPIResource):
 
         Returns
         -------
-        List[Scenario]
-            The updated scenarios.
+        Ids
+            The IDs of the updated scenarios.
         """
         response = self._patch(
             "/v2/scenarios",
@@ -567,7 +567,7 @@ class ScenariosResource(SyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[List[Scenario]],
+            cast_to=APIResponse[Ids],
         )
 
         return self._unwrap(response)
@@ -1050,7 +1050,7 @@ class AsyncScenariosResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[Scenario]:
+    ) -> Ids:
         """
         Bulk update multiple scenarios' checks, tags, or status.
 
@@ -1082,8 +1082,8 @@ class AsyncScenariosResource(AsyncAPIResource):
 
         Returns
         -------
-        List[Scenario]
-            The updated scenarios.
+        Ids
+            The IDs of the updated scenarios.
         """
         response = await self._patch(
             "/v2/scenarios",
@@ -1104,7 +1104,7 @@ class AsyncScenariosResource(AsyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[List[Scenario]],
+            cast_to=APIResponse[Ids],
         )
 
         return self._unwrap(response)

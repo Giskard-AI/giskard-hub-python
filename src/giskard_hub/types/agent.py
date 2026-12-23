@@ -33,6 +33,8 @@ __all__ = [
     "AgentTestConnectionParams",
     "AgentGenerateCompletionParams",
     "AgentAutofillDescriptionParams",
+    "ConnectionType",
+    "AgentProxyStatus",
 ]
 
 
@@ -55,6 +57,8 @@ class AggregateBinding(BaseModel):
 
 AutoBinding: TypeAlias = Union[ForwardBinding, AggregateBinding]
 
+ConnectionType: TypeAlias = Literal["http", "websocket"]
+
 
 class Agent(BaseModel):
     id: str
@@ -66,6 +70,7 @@ class Agent(BaseModel):
     supported_languages: list[str]
     updated_at: datetime
     url: str
+    connection_type: ConnectionType = "http"
     auto_bindings: Optional[List[AutoBinding]] = None
     input_schema: Optional[Dict[str, Any]] = None
     output_schema: Optional[Dict[str, Any]] = None
@@ -136,6 +141,12 @@ class AgentInterface(BaseModel):
     name: str = ""
     input_schema: Dict[str, Any] = Field(default_factory=dict)
     output_schema: Dict[str, Any] = Field(default_factory=dict)
+
+
+class AgentProxyStatus(BaseModel):
+    """Whether a websocket agent is connected to the agent proxy right now."""
+
+    connected: bool
 
 
 class GenerateCompletionOutput(BaseModel):
@@ -211,6 +222,7 @@ class AgentCreateParams(TypedDict, total=False):
     auto_bindings: Optional[Iterable[AutoBindingParam]]
     input_schema: Optional[Dict[str, Any]]
     output_schema: Optional[Dict[str, Any]]
+    connection_type: ConnectionType
 
 
 class AgentUpdateParams(TypedDict, total=False):
@@ -219,6 +231,7 @@ class AgentUpdateParams(TypedDict, total=False):
     name: Optional[str]
     supported_languages: Optional[SequenceNotStr[str]]
     url: Optional[str]
+    connection_type: Optional[ConnectionType]
     auto_bindings: Optional[Iterable[AutoBindingParam]]
     input_schema: Optional[Dict[str, Any]]
     output_schema: Optional[Dict[str, Any]]

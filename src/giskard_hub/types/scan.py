@@ -29,6 +29,7 @@ __all__ = [
     "ReviewStatus",
     "ScanProbe",
     "ScanProbeAttempt",
+    "ScanProbeAttemptSummary",
     "ScanProbeAttemptUpdateParams",
 ]
 
@@ -186,6 +187,19 @@ class ScanProbeAttempt(BaseModel):
         if assistant is not None:
             out.append(assistant)
         return out
+
+
+class ScanProbeAttemptSummary(BaseModel):
+    """A row of the probe attempt list: an input preview, without full payloads.
+
+    The full attempt comes from ``GET /v2/scan-attempts/{probe_attempt_id}``.
+    """
+
+    id: str
+    probe_id: str = Field(alias="probe_result_id")
+    severity: Severity
+    review_status: ReviewStatus
+    input_preview: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------

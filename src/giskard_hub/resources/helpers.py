@@ -22,7 +22,7 @@ from ._display import (
 from .._resource import SyncAPIResource, AsyncAPIResource
 from .._analytics import capture_event, make_distinct_id
 from ..types.chat import ChatMessage
-from ..types.scan import ScanProbe, ScanProbeAttempt
+from ..types.scan import ScanProbe, ScanProbeAttemptSummary
 from ..types.agent import Agent, AgentOutputParam
 from ..types.dataset import Dataset
 from ..types.project import Project
@@ -299,7 +299,7 @@ class HelpersResource(SyncAPIResource):
         category_map = {cat.id: cat.title for cat in self._client.scans.list_categories()}
         probe_results = self._client.scans.list_probes(scan_id=scan.id)
 
-        def fetch_attempts(probe: ScanProbe) -> tuple[str, list[ScanProbeAttempt]]:
+        def fetch_attempts(probe: ScanProbe) -> tuple[str, list[ScanProbeAttemptSummary]]:
             return (
                 probe.id,
                 self._client.scans.probes.list_attempts(probe_id=probe.id),

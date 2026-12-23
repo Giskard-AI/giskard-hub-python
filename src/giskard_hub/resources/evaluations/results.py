@@ -18,7 +18,7 @@ from ..._response import (
 )
 from ...types.agent import AgentOutputParam
 from ..._base_client import make_request_options
-from ...types.common import APIResponse, APIPaginatedMetadata, APIPaginatedResponse, APIResponseWithIncluded
+from ...types.common import Id, APIResponse, APIPaginatedMetadata, APIPaginatedResponse, APIResponseWithIncluded
 from ...types.credit import CreditEstimate
 from ...types.scenario import Scenario
 from ...types.evaluation import (
@@ -165,7 +165,7 @@ class ResultsResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Update the failure category of an evaluation result.
 
         Parameters
@@ -190,8 +190,8 @@ class ResultsResource(SyncAPIResource):
 
         Returns
         -------
-        ScenarioEvaluation
-            The updated evaluation result.
+        Id
+            The ID of the updated evaluation result.
 
         Raises
         ------
@@ -208,7 +208,7 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Id],
         )
 
         return self._unwrap(response)
@@ -224,7 +224,7 @@ class ResultsResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Rerun a single scenario evaluation to get fresh results.
 
         Parameters
@@ -247,8 +247,8 @@ class ResultsResource(SyncAPIResource):
 
         Returns
         -------
-        ScenarioEvaluation
-            The rerun evaluation result.
+        Id
+            The ID of the rerun evaluation result.
 
         Raises
         ------
@@ -264,7 +264,7 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Id],
         )
 
         return self._unwrap(response)
@@ -334,7 +334,7 @@ class ResultsResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Deprecated alias of `rerun_scenario`."""
         warnings.warn(_RERUN_TEST_CASE_DEPRECATION, DeprecationWarning, stacklevel=2)
         return self.rerun_scenario(
@@ -359,7 +359,7 @@ class ResultsResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Submit a locally-generated agent output for evaluation and scoring.
 
         Parameters
@@ -386,8 +386,8 @@ class ResultsResource(SyncAPIResource):
 
         Returns
         -------
-        ScenarioEvaluation
-            The evaluation result with the submitted output.
+        Id
+            The ID of the evaluation result with the submitted output.
 
         Raises
         ------
@@ -410,7 +410,7 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Id],
         )
 
         return self._unwrap(response)
@@ -623,7 +623,7 @@ class ResultsResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Update the visibility of an evaluation result, optionally setting the linked scenario to draft.
 
         Parameters
@@ -652,8 +652,8 @@ class ResultsResource(SyncAPIResource):
 
         Returns
         -------
-        ScenarioEvaluation
-            The updated evaluation result.
+        Id
+            The ID of the updated evaluation result.
 
         Raises
         ------
@@ -677,7 +677,7 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Id],
         )
 
         return self._unwrap(response)
@@ -779,7 +779,7 @@ class AsyncResultsResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Update the failure category of an evaluation result.
 
         Parameters
@@ -804,8 +804,8 @@ class AsyncResultsResource(AsyncAPIResource):
 
         Returns
         -------
-        ScenarioEvaluation
-            The updated evaluation result.
+        Id
+            The ID of the updated evaluation result.
 
         Raises
         ------
@@ -822,7 +822,7 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Id],
         )
 
         return self._unwrap(response)
@@ -838,7 +838,7 @@ class AsyncResultsResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Rerun a single scenario evaluation to get fresh results.
 
         Parameters
@@ -861,8 +861,8 @@ class AsyncResultsResource(AsyncAPIResource):
 
         Returns
         -------
-        ScenarioEvaluation
-            The rerun evaluation result.
+        Id
+            The ID of the rerun evaluation result.
 
         Raises
         ------
@@ -878,7 +878,7 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Id],
         )
 
         return self._unwrap(response)
@@ -948,7 +948,7 @@ class AsyncResultsResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Deprecated alias of `rerun_scenario`."""
         warnings.warn(_RERUN_TEST_CASE_DEPRECATION, DeprecationWarning, stacklevel=2)
         return await self.rerun_scenario(
@@ -973,7 +973,7 @@ class AsyncResultsResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Submit a locally-generated agent output for evaluation and scoring.
 
         Parameters
@@ -1000,8 +1000,8 @@ class AsyncResultsResource(AsyncAPIResource):
 
         Returns
         -------
-        ScenarioEvaluation
-            The evaluation result with the submitted output.
+        Id
+            The ID of the evaluation result with the submitted output.
 
         Raises
         ------
@@ -1024,7 +1024,7 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Id],
         )
 
         return self._unwrap(response)
@@ -1239,7 +1239,7 @@ class AsyncResultsResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> ScenarioEvaluation:
+    ) -> Id:
         """Update the visibility of an evaluation result, optionally setting the linked scenario to draft.
 
         Parameters
@@ -1268,8 +1268,8 @@ class AsyncResultsResource(AsyncAPIResource):
 
         Returns
         -------
-        ScenarioEvaluation
-            The updated evaluation result.
+        Id
+            The ID of the updated evaluation result.
 
         Raises
         ------
@@ -1293,7 +1293,7 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Id],
         )
 
         return self._unwrap(response)

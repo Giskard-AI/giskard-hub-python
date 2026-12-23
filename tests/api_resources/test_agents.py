@@ -9,7 +9,7 @@ import pytest
 
 from giskard_hub import HubClient, AsyncHubClient
 from tests.utils import assert_matches_type
-from giskard_hub.types import Agent, GenerateCompletionOutput
+from giskard_hub.types import Agent, AgentProxyStatus, GenerateCompletionOutput
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -42,6 +42,7 @@ class TestAgents:
             auto_bindings=[{"target": "target", "source": "source"}],
             input_schema={"foo": "bar"},
             output_schema={"foo": "bar"},
+            connection_type="http",
         )
         assert_matches_type(Agent, agent, path=["response"])
 
@@ -145,6 +146,7 @@ class TestAgents:
             auto_bindings=[{"target": "target", "source": "source"}],
             input_schema={"foo": "bar"},
             output_schema={"foo": "bar"},
+            connection_type="http",
         )
         assert_matches_type(Agent, agent, path=["response"])
 
@@ -463,6 +465,96 @@ class TestAgents:
                 "",
             )
 
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_method_proxy_authorize(self, client: HubClient) -> None:
+        agent = client.agents.proxy_authorize(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(type(None), agent, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_raw_response_proxy_authorize(self, client: HubClient) -> None:
+        response = client.agents.with_raw_response.proxy_authorize(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        agent = response.parse()
+        assert_matches_type(type(None), agent, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_streaming_response_proxy_authorize(self, client: HubClient) -> None:
+        with client.agents.with_streaming_response.proxy_authorize(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            agent = response.parse()
+            assert_matches_type(type(None), agent, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_path_params_proxy_authorize(self, client: HubClient) -> None:
+        with pytest.raises(
+            ValueError,
+            match=r"Expected a non-empty value for `agent_id` but received ''",
+        ):
+            client.agents.with_raw_response.proxy_authorize(
+                "",
+            )
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_method_proxy_status(self, client: HubClient) -> None:
+        agent = client.agents.proxy_status(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(AgentProxyStatus, agent, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_raw_response_proxy_status(self, client: HubClient) -> None:
+        response = client.agents.with_raw_response.proxy_status(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        agent = response.parse()
+        assert_matches_type(AgentProxyStatus, agent, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_streaming_response_proxy_status(self, client: HubClient) -> None:
+        with client.agents.with_streaming_response.proxy_status(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            agent = response.parse()
+            assert_matches_type(AgentProxyStatus, agent, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    def test_path_params_proxy_status(self, client: HubClient) -> None:
+        with pytest.raises(
+            ValueError,
+            match=r"Expected a non-empty value for `agent_id` but received ''",
+        ):
+            client.agents.with_raw_response.proxy_status(
+                "",
+            )
+
 
 class TestAsyncAgents:
     parametrize = pytest.mark.parametrize(
@@ -497,6 +589,7 @@ class TestAsyncAgents:
             auto_bindings=[{"target": "target", "source": "source"}],
             input_schema={"foo": "bar"},
             output_schema={"foo": "bar"},
+            connection_type="http",
         )
         assert_matches_type(Agent, agent, path=["response"])
 
@@ -600,6 +693,7 @@ class TestAsyncAgents:
             auto_bindings=[{"target": "target", "source": "source"}],
             input_schema={"foo": "bar"},
             output_schema={"foo": "bar"},
+            connection_type="http",
         )
         assert_matches_type(Agent, agent, path=["response"])
 
@@ -915,5 +1009,95 @@ class TestAsyncAgents:
             match=r"Expected a non-empty value for `agent_id` but received ''",
         ):
             await async_client.agents.with_raw_response.generate_description(
+                "",
+            )
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_method_proxy_authorize(self, async_client: AsyncHubClient) -> None:
+        agent = await async_client.agents.proxy_authorize(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(type(None), agent, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_raw_response_proxy_authorize(self, async_client: AsyncHubClient) -> None:
+        response = await async_client.agents.with_raw_response.proxy_authorize(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        agent = await response.parse()
+        assert_matches_type(type(None), agent, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_streaming_response_proxy_authorize(self, async_client: AsyncHubClient) -> None:
+        async with async_client.agents.with_streaming_response.proxy_authorize(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            agent = await response.parse()
+            assert_matches_type(type(None), agent, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_path_params_proxy_authorize(self, async_client: AsyncHubClient) -> None:
+        with pytest.raises(
+            ValueError,
+            match=r"Expected a non-empty value for `agent_id` but received ''",
+        ):
+            await async_client.agents.with_raw_response.proxy_authorize(
+                "",
+            )
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_method_proxy_status(self, async_client: AsyncHubClient) -> None:
+        agent = await async_client.agents.proxy_status(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(AgentProxyStatus, agent, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_raw_response_proxy_status(self, async_client: AsyncHubClient) -> None:
+        response = await async_client.agents.with_raw_response.proxy_status(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+        agent = await response.parse()
+        assert_matches_type(AgentProxyStatus, agent, path=["response"])
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_streaming_response_proxy_status(self, async_client: AsyncHubClient) -> None:
+        async with async_client.agents.with_streaming_response.proxy_status(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Giskard-Lang") == "python"
+
+            agent = await response.parse()
+            assert_matches_type(AgentProxyStatus, agent, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Prism tests are disabled")
+    @parametrize
+    async def test_path_params_proxy_status(self, async_client: AsyncHubClient) -> None:
+        with pytest.raises(
+            ValueError,
+            match=r"Expected a non-empty value for `agent_id` but received ''",
+        ):
+            await async_client.agents.with_raw_response.proxy_status(
                 "",
             )

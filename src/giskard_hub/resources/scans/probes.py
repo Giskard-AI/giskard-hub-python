@@ -13,7 +13,7 @@ from ..._response import (
     async_to_raw_response_wrapper,
     async_to_streamed_response_wrapper,
 )
-from ...types.scan import ScanProbe, ScanProbeAttempt
+from ...types.scan import ScanProbe, ScanProbeAttemptSummary
 from ..._base_client import make_request_options
 from ...types.common import APIResponse
 
@@ -101,7 +101,7 @@ class ProbesResource(SyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[ScanProbeAttempt]:
+    ) -> List[ScanProbeAttemptSummary]:
         """List all attempts for a specific scan probe.
 
         Parameters
@@ -122,8 +122,8 @@ class ProbesResource(SyncAPIResource):
 
         Returns
         -------
-        list of ScanProbeAttempt
-            A list of scan probe attempts.
+        list of ScanProbeAttemptSummary
+            A list of scan probe attempt summaries.
 
         Raises
         ------
@@ -137,7 +137,7 @@ class ProbesResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[List[ScanProbeAttempt]],
+            cast_to=APIResponse[List[ScanProbeAttemptSummary]],
         )
 
         return self._unwrap(response)
@@ -224,7 +224,7 @@ class AsyncProbesResource(AsyncAPIResource):
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> List[ScanProbeAttempt]:
+    ) -> List[ScanProbeAttemptSummary]:
         """List all attempts for a specific scan probe.
 
         Parameters
@@ -245,8 +245,8 @@ class AsyncProbesResource(AsyncAPIResource):
 
         Returns
         -------
-        list of ScanProbeAttempt
-            A list of scan probe attempts.
+        list of ScanProbeAttemptSummary
+            A list of scan probe attempt summaries.
 
         Raises
         ------
@@ -260,7 +260,7 @@ class AsyncProbesResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[List[ScanProbeAttempt]],
+            cast_to=APIResponse[List[ScanProbeAttemptSummary]],
         )
 
         return self._unwrap(response)

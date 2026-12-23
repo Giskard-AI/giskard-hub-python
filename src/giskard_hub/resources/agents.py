@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Tuple, Iterable, Optional, cast
 import httpx
 
 from ..types import GenerateCompletionOutput
-from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
+from .._types import Body, Omit, Query, Headers, NoneType, NotGiven, SequenceNotStr, omit, not_given
 from .._utils import maybe_transform, async_maybe_transform
 from .._compat import cached_property
 from .._resource import SyncAPIResource, AsyncAPIResource
@@ -19,7 +19,9 @@ from .._analytics import capture_event, make_distinct_id
 from ..types.chat import HeaderParam, ChatMessageParam
 from ..types.agent import (
     Agent,
+    ConnectionType,
     AgentListParams,
+    AgentProxyStatus,
     AutoBindingParam,
     AgentCreateParams,
     AgentUpdateParams,
@@ -78,6 +80,7 @@ class AgentsResource(SyncAPIResource):
         auto_bindings: Optional[Iterable[AutoBindingParam]] | Omit = omit,
         input_schema: Optional[Dict[str, Any]] | Omit = omit,
         output_schema: Optional[Dict[str, Any]] | Omit = omit,
+        connection_type: ConnectionType | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -108,6 +111,8 @@ class AgentsResource(SyncAPIResource):
             JSON schema describing the agent's expected input.
         output_schema : Dict[str, Any] | None | Omit
             JSON schema describing the agent's expected output.
+        connection_type : ConnectionType | Omit
+            How the agent is reached (`http` or `websocket`). Defaults to `http`.
 
         Other Parameters
         ----------------
@@ -146,6 +151,7 @@ class AgentsResource(SyncAPIResource):
                     "auto_bindings": auto_bindings,
                     "input_schema": input_schema,
                     "output_schema": output_schema,
+                    "connection_type": connection_type,
                 },
                 AgentCreateParams,
             ),
@@ -224,6 +230,7 @@ class AgentsResource(SyncAPIResource):
         auto_bindings: Optional[Iterable[AutoBindingParam]] | Omit = omit,
         input_schema: Optional[Dict[str, Any]] | Omit = omit,
         output_schema: Optional[Dict[str, Any]] | Omit = omit,
+        connection_type: Optional[ConnectionType] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -253,6 +260,8 @@ class AgentsResource(SyncAPIResource):
             Updated JSON schema describing the agent's expected input.
         output_schema : Dict[str, Any] | None | Omit
             Updated JSON schema describing the agent's expected output.
+        connection_type : ConnectionType | None | Omit
+            Updated connection type (`http` or `websocket`).
 
         Other Parameters
         ----------------
@@ -299,6 +308,7 @@ class AgentsResource(SyncAPIResource):
                     "auto_bindings": auto_bindings,
                     "input_schema": input_schema,
                     "output_schema": output_schema,
+                    "connection_type": connection_type,
                 },
                 AgentUpdateParams,
             ),
@@ -653,6 +663,99 @@ class AgentsResource(SyncAPIResource):
 
         return self._unwrap(response)
 
+    def proxy_authorize(
+        self,
+        agent_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """Authorize an agent proxy connection.
+
+        Parameters
+        ----------
+        agent_id : str
+            ID of the agent to authorize for the proxy.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Raises
+        ------
+        ValueError
+            If `agent_id` is empty.
+        """
+        if not agent_id:
+            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
+        return self._get(
+            f"/v2/agents/{agent_id}/proxy-authorize",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
+    def proxy_status(
+        self,
+        agent_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AgentProxyStatus:
+        """Get whether a websocket agent is currently connected to the agent proxy.
+
+        Parameters
+        ----------
+        agent_id : str
+            ID of the agent whose proxy status to retrieve.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        AgentProxyStatus
+            The current proxy connection status.
+
+        Raises
+        ------
+        ValueError
+            If `agent_id` is empty.
+        """
+        if not agent_id:
+            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
+        return self._get(
+            f"/v2/agents/{agent_id}/proxy-status",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=AgentProxyStatus,
+        )
+
 
 class AsyncAgentsResource(AsyncAPIResource):
     @cached_property
@@ -686,6 +789,7 @@ class AsyncAgentsResource(AsyncAPIResource):
         auto_bindings: Optional[Iterable[AutoBindingParam]] | Omit = omit,
         input_schema: Optional[Dict[str, Any]] | Omit = omit,
         output_schema: Optional[Dict[str, Any]] | Omit = omit,
+        connection_type: ConnectionType | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -716,6 +820,8 @@ class AsyncAgentsResource(AsyncAPIResource):
             JSON schema describing the agent's expected input.
         output_schema : Dict[str, Any] | None | Omit
             JSON schema describing the agent's expected output.
+        connection_type : ConnectionType | Omit
+            How the agent is reached (`http` or `websocket`). Defaults to `http`.
 
         Other Parameters
         ----------------
@@ -754,6 +860,7 @@ class AsyncAgentsResource(AsyncAPIResource):
                     "auto_bindings": auto_bindings,
                     "input_schema": input_schema,
                     "output_schema": output_schema,
+                    "connection_type": connection_type,
                 },
                 AgentCreateParams,
             ),
@@ -832,6 +939,7 @@ class AsyncAgentsResource(AsyncAPIResource):
         auto_bindings: Optional[Iterable[AutoBindingParam]] | Omit = omit,
         input_schema: Optional[Dict[str, Any]] | Omit = omit,
         output_schema: Optional[Dict[str, Any]] | Omit = omit,
+        connection_type: Optional[ConnectionType] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -861,6 +969,8 @@ class AsyncAgentsResource(AsyncAPIResource):
             Updated JSON schema describing the agent's expected input.
         output_schema : Dict[str, Any] | None | Omit
             Updated JSON schema describing the agent's expected output.
+        connection_type : ConnectionType | None | Omit
+            Updated connection type (`http` or `websocket`).
 
         Other Parameters
         ----------------
@@ -907,6 +1017,7 @@ class AsyncAgentsResource(AsyncAPIResource):
                     "auto_bindings": auto_bindings,
                     "input_schema": input_schema,
                     "output_schema": output_schema,
+                    "connection_type": connection_type,
                 },
                 AgentUpdateParams,
             ),
@@ -1261,6 +1372,99 @@ class AsyncAgentsResource(AsyncAPIResource):
 
         return self._unwrap(response)
 
+    async def proxy_authorize(
+        self,
+        agent_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> None:
+        """Authorize an agent proxy connection.
+
+        Parameters
+        ----------
+        agent_id : str
+            ID of the agent to authorize for the proxy.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Raises
+        ------
+        ValueError
+            If `agent_id` is empty.
+        """
+        if not agent_id:
+            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
+        return await self._get(
+            f"/v2/agents/{agent_id}/proxy-authorize",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=NoneType,
+        )
+
+    async def proxy_status(
+        self,
+        agent_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AgentProxyStatus:
+        """Get whether a websocket agent is currently connected to the agent proxy.
+
+        Parameters
+        ----------
+        agent_id : str
+            ID of the agent whose proxy status to retrieve.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers | None
+            Send extra headers.
+        extra_query : Query | None
+            Add additional query parameters to the request.
+        extra_body : Body | None
+            Add additional JSON properties to the request.
+        timeout : float | httpx.Timeout | None | NotGiven
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        AgentProxyStatus
+            The current proxy connection status.
+
+        Raises
+        ------
+        ValueError
+            If `agent_id` is empty.
+        """
+        if not agent_id:
+            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
+        return await self._get(
+            f"/v2/agents/{agent_id}/proxy-status",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=AgentProxyStatus,
+        )
+
 
 class AgentsResourceWithRawResponse:
     def __init__(self, agents: AgentsResource) -> None:
@@ -1292,6 +1496,12 @@ class AgentsResourceWithRawResponse:
         )
         self.generate_description = to_raw_response_wrapper(
             agents.generate_description,
+        )
+        self.proxy_authorize = to_raw_response_wrapper(
+            agents.proxy_authorize,
+        )
+        self.proxy_status = to_raw_response_wrapper(
+            agents.proxy_status,
         )
 
 
@@ -1326,6 +1536,12 @@ class AsyncAgentsResourceWithRawResponse:
         self.generate_description = async_to_raw_response_wrapper(
             agents.generate_description,
         )
+        self.proxy_authorize = async_to_raw_response_wrapper(
+            agents.proxy_authorize,
+        )
+        self.proxy_status = async_to_raw_response_wrapper(
+            agents.proxy_status,
+        )
 
 
 class AgentsResourceWithStreamingResponse:
@@ -1359,6 +1575,12 @@ class AgentsResourceWithStreamingResponse:
         self.generate_description = to_streamed_response_wrapper(
             agents.generate_description,
         )
+        self.proxy_authorize = to_streamed_response_wrapper(
+            agents.proxy_authorize,
+        )
+        self.proxy_status = to_streamed_response_wrapper(
+            agents.proxy_status,
+        )
 
 
 class AsyncAgentsResourceWithStreamingResponse:
@@ -1391,4 +1613,10 @@ class AsyncAgentsResourceWithStreamingResponse:
         )
         self.generate_description = async_to_streamed_response_wrapper(
             agents.generate_description,
+        )
+        self.proxy_authorize = async_to_streamed_response_wrapper(
+            agents.proxy_authorize,
+        )
+        self.proxy_status = async_to_streamed_response_wrapper(
+            agents.proxy_status,
         )
