@@ -6,7 +6,6 @@ Types:
 from giskard_hub.types import (
     Agent,
     AgentOutput,
-    AgentProxyStatus,
     GenerateCompletionOutput,
     ChatMessage,
     Header,
@@ -24,8 +23,6 @@ Methods:
 - <code title="post /v2/agents/{agent_id}/generate-completion">client.agents.<a href="./src/giskard_hub/resources/agents.py">generate_completion</a>(agent_id, \*\*<a href="src/giskard_hub/types/agent.py">params</a>) -> <a href="./src/giskard_hub/types/agent.py">GenerateCompletionOutput</a></code>
 - <code title="post /v2/agents/test-connection">client.agents.<a href="./src/giskard_hub/resources/agents.py">test_connection</a>(\*\*<a href="src/giskard_hub/types/agent.py">params</a>) -> dict</code>
 - <code title="post /v2/agents/{agent_id}/autofill-description">client.agents.<a href="./src/giskard_hub/resources/agents.py">generate_description</a>(agent_id) -> str</code>
-- <code title="get /v2/agents/{agent_id}/proxy-authorize">client.agents.<a href="./src/giskard_hub/resources/agents.py">proxy_authorize</a>(agent_id) -> None</code>
-- <code title="get /v2/agents/{agent_id}/proxy-status">client.agents.<a href="./src/giskard_hub/resources/agents.py">proxy_status</a>(agent_id) -> <a href="./src/giskard_hub/types/agent.py">AgentProxyStatus</a></code>
 
 # Audit
 

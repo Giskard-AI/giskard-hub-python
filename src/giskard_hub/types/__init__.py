@@ -97,8 +97,6 @@ from .agent import (
     GenerateCompletionOutput as GenerateCompletionOutput,
     MinimalAgent as MinimalAgent,
     MinimalAgentParam as MinimalAgentParam,
-    ConnectionType as ConnectionType,
-    AgentProxyStatus as AgentProxyStatus,
 )
 
 # -- check -----------------------------------------------------------------
@@ -476,8 +474,6 @@ __all__ = [
     "AgentTestConnectionParams",
     "AgentGenerateCompletionParams",
     "AgentAutofillDescriptionParams",
-    "ConnectionType",
-    "AgentProxyStatus",
     # check
     "Check",
     "CheckResult",
