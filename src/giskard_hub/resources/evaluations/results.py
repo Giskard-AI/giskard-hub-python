@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Any, List, Tuple, Literal, Optional, cast, overload
+from typing import Any, List, Tuple, Union, Literal, Optional, cast, overload
 
 import httpx
 
@@ -221,7 +221,7 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[Id],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
         return self._fetch_changed(
@@ -279,7 +279,7 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[Id],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
         return self._fetch_changed(
@@ -427,7 +427,7 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[Id],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
         return self._fetch_changed(
@@ -696,7 +696,7 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[Id],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
         return self._fetch_changed(
@@ -858,7 +858,7 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[Id],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
         return await self._fetch_changed(
@@ -916,7 +916,7 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[Id],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
         return await self._fetch_changed(
@@ -1064,7 +1064,7 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[Id],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
         return await self._fetch_changed(
@@ -1335,7 +1335,7 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[Id],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
         return await self._fetch_changed(

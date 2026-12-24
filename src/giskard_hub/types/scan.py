@@ -182,8 +182,10 @@ class ScanProbeAttempt(BaseModel):
         original chat turns. For non-chat probes the dicts are JSON-dumped into
         single text messages so call sites can still read `attempt.messages`.
         """
-        out: List[ChatMessage] = list(_attempt_input_to_messages(self.input))
-        assistant = _attempt_output_to_message(self.output)
+        if not self.input and not self.output:
+            return []
+        out: List[ChatMessage] = list(_attempt_input_to_messages(self.input)) if self.input else []
+        assistant = _attempt_output_to_message(self.output) if self.output else None
         if assistant is not None:
             out.append(assistant)
         return out

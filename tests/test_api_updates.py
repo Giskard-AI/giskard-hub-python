@@ -10,6 +10,7 @@ from respx import MockRouter
 
 from giskard_hub import HubClient, AsyncHubClient
 from giskard_hub.types import User, Scenario, ScenarioEvaluation
+from giskard_hub.types.common import Id, APIResponse
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -348,7 +349,7 @@ RESULT_MUTATIONS = [
 # Recent Hub versions return only the ID of a changed result. Older ones return the full result.
 @pytest.mark.parametrize("payload", [{"id": ID}, RESULT], ids=["recent_hub", "older_hub"])
 @pytest.mark.parametrize("method, path, name, params", RESULT_MUTATIONS)
-@pytest.mark.respx(base_url=base_url)
+@pytest.mark.respx(base_url=base_url, assert_all_called=False)
 async def test_result_mutations_return_the_full_result(
     client: HubClient,
     async_client: AsyncHubClient,
@@ -382,6 +383,21 @@ def test_raw_result_mutation_sends_one_request(client: HubClient, respx_mock: Mo
     response = client.evaluations.results.with_raw_response.update(ID, evaluation_id=ID, failure_category=None)
 
     assert response.json() == {"data": {"id": ID}}
+    parsed = response.parse(to=APIResponse[Id])
+    assert parsed.data.id == ID
+    assert len(respx_mock.calls) == 1
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_raw_result_mutation_parses_the_full_result_from_an_older_hub(
+    client: HubClient, respx_mock: MockRouter
+) -> None:
+    respx_mock.patch(f"/v2/evaluations/{ID}/results/{ID}").mock(return_value=httpx.Response(200, json={"data": RESULT}))
+
+    response = client.evaluations.results.with_raw_response.update(ID, evaluation_id=ID, failure_category=None)
+    parsed = response.parse(to=APIResponse[ScenarioEvaluation])
+    assert parsed.data.id == ID
+    assert parsed.data.state == "finished"
     assert len(respx_mock.calls) == 1
 
 
