@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Any, Dict, List, Literal, Iterable, Optional, cast
+from typing import Any, Dict, List, Union, Literal, Iterable, Optional, cast
 
 import httpx
 
@@ -36,7 +36,7 @@ from ..._response import (
 from ...types.chat import ChatMessageParam, ChatMessageWithMetadataParam
 from ...types.check import CheckConfigParam, InteractionParam
 from ..._base_client import make_request_options
-from ...types.common import APIResponse
+from ...types.common import Ids, APIResponse
 from ...types.scenario import (
     Scenario,
     ScenarioCreateParams,
@@ -567,10 +567,17 @@ class ScenariosResource(SyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[List[Scenario]],
+            cast_to=APIResponse[Union[Ids, List[Scenario]]],
         )
 
-        return self._unwrap(response)
+        updated = self._unwrap(response)
+        if isinstance(updated, Ids):
+            # Recent Hub versions return only the IDs.
+            # shortcut: one request per ID, use a bulk read endpoint when the Hub has one.
+            return [
+                self.retrieve(updated_id, extra_headers=extra_headers, timeout=timeout) for updated_id in updated.ids
+            ]
+        return cast(List[Scenario], updated)
 
     def bulk_move(
         self,
@@ -1104,10 +1111,18 @@ class AsyncScenariosResource(AsyncAPIResource):
                 extra_body=extra_body,
                 timeout=timeout,
             ),
-            cast_to=APIResponse[List[Scenario]],
+            cast_to=APIResponse[Union[Ids, List[Scenario]]],
         )
 
-        return self._unwrap(response)
+        updated = self._unwrap(response)
+        if isinstance(updated, Ids):
+            # Recent Hub versions return only the IDs.
+            # shortcut: one request per ID, use a bulk read endpoint when the Hub has one.
+            return [
+                await self.retrieve(updated_id, extra_headers=extra_headers, timeout=timeout)
+                for updated_id in updated.ids
+            ]
+        return cast(List[Scenario], updated)
 
     async def bulk_move(
         self,

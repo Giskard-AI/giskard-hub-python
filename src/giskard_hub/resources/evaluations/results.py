@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import List, Tuple, Literal, Optional, cast, overload
+from typing import Any, List, Tuple, Union, Literal, Optional, cast, overload
 
 import httpx
 
@@ -18,7 +18,7 @@ from ..._response import (
 )
 from ...types.agent import AgentOutputParam
 from ..._base_client import make_request_options
-from ...types.common import APIResponse, APIPaginatedMetadata, APIPaginatedResponse, APIResponseWithIncluded
+from ...types.common import Id, APIResponse, APIPaginatedMetadata, APIPaginatedResponse, APIResponseWithIncluded
 from ...types.credit import CreditEstimate
 from ...types.scenario import Scenario
 from ...types.evaluation import (
@@ -153,6 +153,19 @@ class ResultsResource(SyncAPIResource):
 
         return self._unwrap(response)
 
+    def _fetch_changed(
+        self,
+        changed: Any,
+        *,
+        evaluation_id: str,
+        extra_headers: Headers | None,
+        timeout: float | httpx.Timeout | None | NotGiven,
+    ) -> ScenarioEvaluation:
+        """Fetch the full result, because recent Hub versions return only its ID. Raw responses pass through."""
+        if not isinstance(changed, Id):
+            return cast(ScenarioEvaluation, changed)
+        return self.retrieve(changed.id, evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout)
+
     def update(
         self,
         result_id: str,
@@ -208,10 +221,12 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
-        return self._unwrap(response)
+        return self._fetch_changed(
+            self._unwrap(response), evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
 
     def rerun_scenario(
         self,
@@ -264,10 +279,12 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
-        return self._unwrap(response)
+        return self._fetch_changed(
+            self._unwrap(response), evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
 
     def estimate_rerun_scenario(
         self,
@@ -410,10 +427,12 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
-        return self._unwrap(response)
+        return self._fetch_changed(
+            self._unwrap(response), evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
 
     def list(
         self,
@@ -677,10 +696,12 @@ class ResultsResource(SyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
-        return self._unwrap(response)
+        return self._fetch_changed(
+            self._unwrap(response), evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
 
 
 class AsyncResultsResource(AsyncAPIResource):
@@ -767,6 +788,21 @@ class AsyncResultsResource(AsyncAPIResource):
 
         return self._unwrap(response)
 
+    async def _fetch_changed(
+        self,
+        changed: Any,
+        *,
+        evaluation_id: str,
+        extra_headers: Headers | None,
+        timeout: float | httpx.Timeout | None | NotGiven,
+    ) -> ScenarioEvaluation:
+        """Fetch the full result, because recent Hub versions return only its ID. Raw responses pass through."""
+        if not isinstance(changed, Id):
+            return cast(ScenarioEvaluation, changed)
+        return await self.retrieve(
+            changed.id, evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
+
     async def update(
         self,
         result_id: str,
@@ -822,10 +858,12 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
-        return self._unwrap(response)
+        return await self._fetch_changed(
+            self._unwrap(response), evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
 
     async def rerun_scenario(
         self,
@@ -878,10 +916,12 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
-        return self._unwrap(response)
+        return await self._fetch_changed(
+            self._unwrap(response), evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
 
     async def estimate_rerun_scenario(
         self,
@@ -1024,10 +1064,12 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
-        return self._unwrap(response)
+        return await self._fetch_changed(
+            self._unwrap(response), evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
 
     async def list(
         self,
@@ -1293,10 +1335,12 @@ class AsyncResultsResource(AsyncAPIResource):
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=APIResponse[ScenarioEvaluation],
+            cast_to=APIResponse[Union[ScenarioEvaluation, Id]],
         )
 
-        return self._unwrap(response)
+        return await self._fetch_changed(
+            self._unwrap(response), evaluation_id=evaluation_id, extra_headers=extra_headers, timeout=timeout
+        )
 
 
 class ResultsResourceWithRawResponse:

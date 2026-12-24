@@ -8,8 +8,9 @@ import httpx
 import pytest
 from respx import MockRouter
 
-from giskard_hub import HubClient
-from giskard_hub.types import User
+from giskard_hub import HubClient, AsyncHubClient
+from giskard_hub.types import User, Scenario, ScenarioEvaluation
+from giskard_hub.types.common import Id, APIResponse
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -322,3 +323,125 @@ def test_search_scenarios_keeps_matched_interaction_position(client: HubClient, 
     # Not declared on Scenario (a narrower return type would break callers), but kept as an extra field.
     assert scenarios[0].to_dict()["matched_interaction_position"] == 2
     assert json.loads(route.calls.last.request.read())["search"] == "hello"
+
+
+RESULT: Dict[str, Any] = {
+    "id": ID,
+    "created_at": NOW,
+    "updated_at": NOW,
+    "evaluation_id": ID,
+    "results": [],
+    "state": "finished",
+    "scenario": {"id": ID},
+    "hidden": False,
+}
+
+SCENARIO: Dict[str, Any] = {"id": ID, "dataset_id": ID, "created_at": NOW, "updated_at": NOW, "tags": ["billing"]}
+
+RESULT_MUTATIONS = [
+    pytest.param("PATCH", "", "update", {"failure_category": None}, id="update"),
+    pytest.param("POST", "/rerun-scenario", "rerun_scenario", {}, id="rerun_scenario"),
+    pytest.param("POST", "/submit-local-output", "submit_local_output", {"error": "x"}, id="submit_local_output"),
+    pytest.param("PATCH", "/visibility", "update_visibility", {"hidden": True}, id="update_visibility"),
+]
+
+
+# Recent Hub versions return only the ID of a changed result. Older ones return the full result.
+@pytest.mark.parametrize("payload", [{"id": ID}, RESULT], ids=["recent_hub", "older_hub"])
+@pytest.mark.parametrize("method, path, name, params", RESULT_MUTATIONS)
+@pytest.mark.respx(base_url=base_url, assert_all_called=False)
+async def test_result_mutations_return_the_full_result(
+    client: HubClient,
+    async_client: AsyncHubClient,
+    respx_mock: MockRouter,
+    method: str,
+    path: str,
+    name: str,
+    params: Dict[str, Any],
+    payload: Dict[str, Any],
+) -> None:
+    url = f"/v2/evaluations/{ID}/results/{ID}"
+    respx_mock.request(method, url + path).mock(return_value=httpx.Response(200, json={"data": payload}))
+    respx_mock.get(url).mock(return_value=httpx.Response(200, json={"data": RESULT}))
+
+    results = [
+        getattr(client.evaluations.results, name)(ID, evaluation_id=ID, **params),
+        await getattr(async_client.evaluations.results, name)(ID, evaluation_id=ID, **params),
+    ]
+
+    for result in results:
+        assert isinstance(result, ScenarioEvaluation)
+        assert result.state == "finished"
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_raw_result_mutation_sends_one_request(client: HubClient, respx_mock: MockRouter) -> None:
+    respx_mock.patch(f"/v2/evaluations/{ID}/results/{ID}").mock(
+        return_value=httpx.Response(200, json={"data": {"id": ID}})
+    )
+
+    response = client.evaluations.results.with_raw_response.update(ID, evaluation_id=ID, failure_category=None)
+
+    assert response.json() == {"data": {"id": ID}}
+    parsed = response.parse(to=APIResponse[Id])
+    assert parsed.data.id == ID
+    assert len(respx_mock.calls) == 1
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_raw_result_mutation_parses_the_full_result_from_an_older_hub(
+    client: HubClient, respx_mock: MockRouter
+) -> None:
+    respx_mock.patch(f"/v2/evaluations/{ID}/results/{ID}").mock(return_value=httpx.Response(200, json={"data": RESULT}))
+
+    response = client.evaluations.results.with_raw_response.update(ID, evaluation_id=ID, failure_category=None)
+    parsed = response.parse(to=APIResponse[ScenarioEvaluation])
+    assert parsed.data.id == ID
+    assert parsed.data.state == "finished"
+    assert len(respx_mock.calls) == 1
+
+
+@pytest.mark.parametrize("payload", [{"ids": [ID]}, [SCENARIO]], ids=["recent_hub", "older_hub"])
+@pytest.mark.respx(base_url=base_url, assert_all_called=False)
+async def test_bulk_update_returns_the_full_scenarios(
+    client: HubClient, async_client: AsyncHubClient, respx_mock: MockRouter, payload: Any
+) -> None:
+    respx_mock.patch("/v2/scenarios").mock(return_value=httpx.Response(200, json={"data": payload}))
+    respx_mock.get(f"/v2/scenarios/{ID}").mock(return_value=httpx.Response(200, json={"data": SCENARIO}))
+
+    updated = [
+        client.scenarios.bulk_update(scenario_ids=[ID], added_tags=["billing"]),
+        await async_client.scenarios.bulk_update(scenario_ids=[ID], added_tags=["billing"]),
+    ]
+    with pytest.warns(DeprecationWarning, match="client.test_cases"):
+        updated.append(client.test_cases.bulk_update(test_case_ids=[ID], added_tags=["billing"]))
+        updated.append(await async_client.test_cases.bulk_update(test_case_ids=[ID], added_tags=["billing"]))
+
+    for scenarios in updated:
+        assert [(type(s), s.id, s.tags) for s in scenarios] == [(Scenario, ID, ["billing"])]
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_lists_parse_rows_with_previews_only(client: HubClient, respx_mock: MockRouter) -> None:
+    attempt = {"id": ID, "probe_result_id": ID, "severity": 10, "review_status": "pending", "input_preview": "hi"}
+    chat = {"id": ID, "project_id": ID, "created_at": NOW, "updated_at": NOW, "first_message_preview": "hi"}
+    respx_mock.get(f"/v2/scan-probes/{ID}/attempts").mock(return_value=httpx.Response(200, json={"data": [attempt]}))
+    respx_mock.get("/v2/playground-chats").mock(return_value=httpx.Response(200, json={"data": [chat]}))
+
+    attempts = client.scans.probes.list_attempts(ID)
+    chats = client.playground_chats.list(project_id=ID)
+
+    assert (attempts[0].input_preview, attempts[0].input, attempts[0].reason) == ("hi", {}, None)
+    assert (chats[0].first_message_preview, chats[0].exchanges) == ("hi", [])
+
+
+@pytest.mark.respx(base_url=base_url)
+def test_audit_search_compact_is_deprecated(client: HubClient, respx_mock: MockRouter) -> None:
+    route = respx_mock.post("/v2/audit/search").mock(
+        return_value=httpx.Response(200, json={"data": [], "metadata": {**PAGE, "count": 0, "total": 0}})
+    )
+
+    with pytest.warns(DeprecationWarning, match="compact"):
+        client.audit_logs.search(compact=True)
+
+    assert route.calls.last.request.url.params["compact"] == "true"

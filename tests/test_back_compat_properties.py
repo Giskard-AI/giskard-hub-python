@@ -78,6 +78,21 @@ def test_scan_probe_attempt_messages_falls_back_to_probe_text() -> None:
     assert "decoded payload" in msgs[1].content
 
 
+def test_scan_probe_attempt_messages_empty_when_payloads_are_missing() -> None:
+    """List rows omit input/output; the deprecated messages view should be empty."""
+    attempt = ScanProbeAttempt.model_validate(
+        {
+            "id": "a-1",
+            "probe_result_id": "p-1",
+            "severity": 10,
+            "review_status": "pending",
+            "input_preview": "hi",
+        }
+    )
+    with pytest.deprecated_call():
+        assert attempt.messages == []
+
+
 def test_generate_completion_output_response_extracts_chat_message() -> None:
     out = GenerateCompletionOutput(
         output={"response": {"role": "assistant", "content": "hi"}, "metadata": {"k": "v"}},

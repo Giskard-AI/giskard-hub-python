@@ -364,6 +364,7 @@ from giskard_hub.types.scan import (
 
 Methods:
 
+- <code title="get /v2/scan-attempts/{probe_attempt_id}">client.scans.attempts.<a href="./src/giskard_hub/resources/scans/attempts.py">retrieve</a>(probe_attempt_id) -> <a href="./src/giskard_hub/types/scan.py">ScanProbeAttempt</a></code>
 - <code title="patch /v2/scan-attempts/{probe_attempt_id}">client.scans.attempts.<a href="./src/giskard_hub/resources/scans/attempts.py">update</a>(probe_attempt_id, \*\*<a href="src/giskard_hub/types/scan.py">params</a>) -> <a href="./src/giskard_hub/types/scan.py">ScanProbeAttempt</a></code>
 
 # ScheduledEvaluations

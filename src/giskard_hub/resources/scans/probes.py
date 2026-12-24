@@ -123,7 +123,8 @@ class ProbesResource(SyncAPIResource):
         Returns
         -------
         list of ScanProbeAttempt
-            A list of scan probe attempts.
+            A list of scan probe attempts. Recent Hub versions return only `input_preview`, without `input`,
+            `output`, `metadata`, `reason`, and `error`. Use `scans.attempts.retrieve` to get them.
 
         Raises
         ------
@@ -246,7 +247,8 @@ class AsyncProbesResource(AsyncAPIResource):
         Returns
         -------
         list of ScanProbeAttempt
-            A list of scan probe attempts.
+            A list of scan probe attempts. Recent Hub versions return only `input_preview`, without `input`,
+            `output`, `metadata`, `reason`, and `error`. Use `scans.attempts.retrieve` to get them.
 
         Raises
         ------

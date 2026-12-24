@@ -42,6 +42,8 @@ class PlaygroundChat(BaseModel):
     agent_id: Optional[str] = None
     user_id: Optional[str] = None
     exchanges: List[PlaygroundExchange] = []
+    first_message_preview: Optional[str] = None
+    first_reply_preview: Optional[str] = None
 
     @property
     @deprecated("`PlaygroundChat.messages` is deprecated; read `exchanges` directly.")

@@ -41,6 +41,57 @@ class AttemptsResource(SyncAPIResource):
         """
         return AttemptsResourceWithStreamingResponse(self)
 
+    def retrieve(
+        self,
+        probe_attempt_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ScanProbeAttempt:
+        """Retrieve a scan probe attempt by its ID.
+
+        Parameters
+        ----------
+        probe_attempt_id : str
+            Scan Probe Attempt ID to retrieve.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers or None
+            Send extra headers.
+        extra_query : Query or None
+            Add additional query parameters to the request.
+        extra_body : Body or None
+            Add additional JSON properties to the request.
+        timeout : float, httpx.Timeout, or None
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        ScanProbeAttempt
+            The requested scan probe attempt object.
+
+        Raises
+        ------
+        ValueError
+            If `probe_attempt_id` is empty.
+        """
+        if not probe_attempt_id:
+            raise ValueError(f"Expected a non-empty value for `probe_attempt_id` but received {probe_attempt_id!r}")
+        response = self._get(
+            f"/v2/scan-attempts/{probe_attempt_id}",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=APIResponse[ScanProbeAttempt],
+        )
+
+        return self._unwrap(response)
+
     def update(
         self,
         probe_attempt_id: str,
@@ -130,6 +181,57 @@ class AsyncAttemptsResource(AsyncAPIResource):
         """
         return AsyncAttemptsResourceWithStreamingResponse(self)
 
+    async def retrieve(
+        self,
+        probe_attempt_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ScanProbeAttempt:
+        """Retrieve a scan probe attempt by its ID.
+
+        Parameters
+        ----------
+        probe_attempt_id : str
+            Scan Probe Attempt ID to retrieve.
+
+        Other Parameters
+        ----------------
+        extra_headers : Headers or None
+            Send extra headers.
+        extra_query : Query or None
+            Add additional query parameters to the request.
+        extra_body : Body or None
+            Add additional JSON properties to the request.
+        timeout : float, httpx.Timeout, or None
+            Override the client-level default timeout for this request, in seconds.
+
+        Returns
+        -------
+        ScanProbeAttempt
+            The requested scan probe attempt object.
+
+        Raises
+        ------
+        ValueError
+            If `probe_attempt_id` is empty.
+        """
+        if not probe_attempt_id:
+            raise ValueError(f"Expected a non-empty value for `probe_attempt_id` but received {probe_attempt_id!r}")
+        response = await self._get(
+            f"/v2/scan-attempts/{probe_attempt_id}",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=APIResponse[ScanProbeAttempt],
+        )
+
+        return self._unwrap(response)
+
     async def update(
         self,
         probe_attempt_id: str,
@@ -203,6 +305,9 @@ class AttemptsResourceWithRawResponse:
     def __init__(self, attempts: AttemptsResource) -> None:
         self._attempts = attempts
 
+        self.retrieve = to_raw_response_wrapper(
+            attempts.retrieve,
+        )
         self.update = to_raw_response_wrapper(
             attempts.update,
         )
@@ -212,6 +317,9 @@ class AsyncAttemptsResourceWithRawResponse:
     def __init__(self, attempts: AsyncAttemptsResource) -> None:
         self._attempts = attempts
 
+        self.retrieve = async_to_raw_response_wrapper(
+            attempts.retrieve,
+        )
         self.update = async_to_raw_response_wrapper(
             attempts.update,
         )
@@ -221,6 +329,9 @@ class AttemptsResourceWithStreamingResponse:
     def __init__(self, attempts: AttemptsResource) -> None:
         self._attempts = attempts
 
+        self.retrieve = to_streamed_response_wrapper(
+            attempts.retrieve,
+        )
         self.update = to_streamed_response_wrapper(
             attempts.update,
         )
@@ -230,6 +341,9 @@ class AsyncAttemptsResourceWithStreamingResponse:
     def __init__(self, attempts: AsyncAttemptsResource) -> None:
         self._attempts = attempts
 
+        self.retrieve = async_to_streamed_response_wrapper(
+            attempts.retrieve,
+        )
         self.update = async_to_streamed_response_wrapper(
             attempts.update,
         )

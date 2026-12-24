@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import warnings
 from typing import List, Tuple, Literal, Optional, overload
 
 import httpx
@@ -25,6 +26,8 @@ from .._response import (
 from ..types.audit import AuditListEntityParams
 from .._base_client import make_request_options
 from ..types.common import APIPaginatedMetadata
+
+_SEARCH_COMPACT_DEPRECATION = "`audit_logs.search(compact=...)` is deprecated. Recent Hub versions ignore it."
 
 __all__ = ["AuditLogsResource", "AsyncAuditLogsResource"]
 
@@ -115,7 +118,7 @@ class AuditLogsResource(SyncAPIResource):
         offset : int | Omit
             Number of results to skip for pagination.
         compact : bool | Omit
-            When `True`, request a compact representation of each audit log.
+            (Deprecated) Recent Hub versions ignore this field.
         include_metadata : bool
             If `True`, return a tuple of `(data, metadata)` with pagination info.
 
@@ -135,6 +138,8 @@ class AuditLogsResource(SyncAPIResource):
         list[Audit] | tuple[list[Audit], APIPaginatedMetadata]
             Audit logs, optionally with pagination metadata.
         """
+        if not isinstance(compact, Omit):
+            warnings.warn(_SEARCH_COMPACT_DEPRECATION, DeprecationWarning, stacklevel=2)
         response = self._post(
             "/v2/audit/search",
             body=maybe_transform(
@@ -356,7 +361,7 @@ class AsyncAuditLogsResource(AsyncAPIResource):
         offset : int | Omit
             Number of results to skip for pagination.
         compact : bool | Omit
-            When `True`, request a compact representation of each audit log.
+            (Deprecated) Recent Hub versions ignore this field.
         include_metadata : bool
             If `True`, return a tuple of `(data, metadata)` with pagination info.
 
@@ -376,6 +381,8 @@ class AsyncAuditLogsResource(AsyncAPIResource):
         list[Audit] | tuple[list[Audit], APIPaginatedMetadata]
             Audit logs, optionally with pagination metadata.
         """
+        if not isinstance(compact, Omit):
+            warnings.warn(_SEARCH_COMPACT_DEPRECATION, DeprecationWarning, stacklevel=2)
         response = await self._post(
             "/v2/audit/search",
             body=await async_maybe_transform(

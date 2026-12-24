@@ -87,7 +87,8 @@ class PlaygroundChatsResource(SyncAPIResource):
         Returns
         -------
         list[PlaygroundChat]
-            List of playground chats for the project.
+            List of playground chats for the project. Recent Hub versions return only `first_message_preview`
+            and `first_reply_preview`, without `exchanges`. Use `playground_chats.retrieve` to get them.
         """
         response = self._get(
             "/v2/playground-chats",
@@ -306,7 +307,8 @@ class AsyncPlaygroundChatsResource(AsyncAPIResource):
         Returns
         -------
         list[PlaygroundChat]
-            List of playground chats for the project.
+            List of playground chats for the project. Recent Hub versions return only `first_message_preview`
+            and `first_reply_preview`, without `exchanges`. Use `playground_chats.retrieve` to get them.
         """
         response = await self._get(
             "/v2/playground-chats",

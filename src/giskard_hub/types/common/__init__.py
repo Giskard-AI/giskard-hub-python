@@ -29,6 +29,8 @@ __all__ = [
     "TaskProgress",
     "TaskProgressParam",
     "JsonValue",
+    "Id",
+    "Ids",
 ]
 
 T = TypeVar("T")
@@ -118,3 +120,15 @@ class TaskProgressParam(TypedDict, total=False):
     current: int
     total: int
     error: Optional[str]
+
+
+class Id(BaseModel):
+    """Id of the entity a single mutation changed."""
+
+    id: str
+
+
+class Ids(BaseModel):
+    """Ids of the entities a bulk mutation changed."""
+
+    ids: List[str]

@@ -168,9 +168,10 @@ class ScanProbeAttempt(BaseModel):
     output: Dict[str, Any] = Field(default_factory=dict)
     metadata: Dict[str, Any] = Field(default_factory=dict)
     probe_id: str = Field(alias="probe_result_id")
-    reason: str
+    reason: Optional[str] = None
     review_status: ReviewStatus
     severity: Severity
+    input_preview: Optional[str] = None
 
     @property
     @deprecated("`ScanProbeAttempt.messages` is deprecated; read `attempt.input` and `attempt.output` directly.")
@@ -181,8 +182,10 @@ class ScanProbeAttempt(BaseModel):
         original chat turns. For non-chat probes the dicts are JSON-dumped into
         single text messages so call sites can still read `attempt.messages`.
         """
-        out: List[ChatMessage] = list(_attempt_input_to_messages(self.input))
-        assistant = _attempt_output_to_message(self.output)
+        if not self.input and not self.output:
+            return []
+        out: List[ChatMessage] = list(_attempt_input_to_messages(self.input)) if self.input else []
+        assistant = _attempt_output_to_message(self.output) if self.output else None
         if assistant is not None:
             out.append(assistant)
         return out
