@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Giskard Hub",
-    "version": "v3.2.0-59-g79439cac"
+    "version": "v3.2.0-108-g1cddec91"
   },
   "paths": {
     "/v2/agents": {
@@ -24660,6 +24660,18 @@
             "minLength": 1,
             "title": "Description"
           },
+          "short_description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Description"
+          },
           "asset_ids": {
             "items": {
               "type": "string",
@@ -27894,6 +27906,26 @@
       },
       "backend__http__responses__base__Included_list__1": {
         "properties": {
+          "evaluations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/APIResponse_EvaluationAPIResource_"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluations"
+          }
+        },
+        "type": "object",
+        "title": "Included_list"
+      },
+      "backend__http__responses__base__Included_list__2": {
+        "properties": {
           "agent": {
             "anyOf": [
               {
@@ -27918,7 +27950,23 @@
         "type": "object",
         "title": "Included_list"
       },
-      "backend__http__responses__base__Included_list__2": {
+      "backend__http__responses__base__Included_list__3": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/APIResponse_AgentAPIResource_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "Included_list"
+      },
+      "backend__http__responses__base__Included_list__4": {
         "properties": {
           "agent": {
             "anyOf": [
@@ -27944,7 +27992,7 @@
         "type": "object",
         "title": "Included_list"
       },
-      "backend__http__responses__base__Included_list__3": {
+      "backend__http__responses__base__Included_list__5": {
         "properties": {
           "latest_runs": {
             "anyOf": [
@@ -27959,42 +28007,6 @@
               }
             ],
             "title": "Latest Runs"
-          }
-        },
-        "type": "object",
-        "title": "Included_list"
-      },
-      "backend__http__responses__base__Included_list__4": {
-        "properties": {
-          "agent": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/APIResponse_AgentAPIResource_"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "title": "Included_list"
-      },
-      "backend__http__responses__base__Included_list__5": {
-        "properties": {
-          "evaluations": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/APIResponse_EvaluationAPIResource_"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Evaluations"
           }
         },
         "type": "object",
